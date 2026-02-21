@@ -1,0 +1,376 @@
+<%- include('partials/head') %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+  body{
+    margin:0; padding:0;
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    background-size: 400% 400%;
+    animation: gradientAnimation 25s ease infinite;
+    min-height:100vh;
+    color:#333;
+  }
+
+  @keyframes gradientAnimation{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+
+  details{
+    background:#fff;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+    padding:15px 25px;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  details:hover{
+    transform: translateY(-3px);
+    box-shadow:0 15px 40px rgba(0,0,0,.15);
+  }
+  summary{
+    padding:10px 0;
+    border-bottom:1px solid #eee;
+    font-size:1.25rem;
+    font-weight:600;
+    margin-bottom:15px;
+    cursor:pointer;
+    list-style:none;
+  }
+  table{
+    background:#f8f8f8;
+    border-radius:8px;
+    overflow:hidden;
+    margin-top:15px;
+    font-size:.95rem;
+    width:100%;
+  }
+  td{
+    padding:12px 16px;
+    border-bottom:1px solid #eee;
+    vertical-align:top;
+  }
+  tr:last-child td{ border-bottom:none; }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:12px;
+  }
+  .b-ok{ background:#dcfce7; color:#166534; }
+  .b-just{ background:#fef9c3; color:#854d0e; }
+  .b-pend{ background:#fee2e2; color:#991b1b; }
+
+  .imgThumb{
+    width:190px;
+    height:auto;
+    border-radius:12px;
+    border:2px solid #eee;
+    object-fit:cover;
+    cursor: zoom-in;
+    background:#e5e7eb;
+  }
+
+  .placeholder{
+    width:190px;
+    height:220px;
+    border-radius:12px;
+    background:#e5e7eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#6b7280;
+    font-weight:600;
+  }
+
+  [x-cloak]{ display:none !important; }
+</style>
+
+<body>
+  <div class="flex h-screen">
+    <%- include('partials/sidebar') %>
+
+    <section class="flex-grow p-5 md:p-10 overflow-y-auto">
+      <section class="max-w-4xl w-full mx-auto bg-white p-8 rounded-lg shadow-lg">
+
+        <!-- Header do ciclo -->
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold text-gray-900">Detalhe do Checklist (Ciclo)</h1>
+          <p class="text-gray-600 mt-1">
+            Sexta: <span class="font-semibold"><%= cycle?.fridayBR || '-' %></span> •
+            Sábado: <span class="font-semibold"><%= cycle?.saturdayBR || '-' %></span> •
+            Segunda: <span class="font-semibold"><%= cycle?.mondayBR || '-' %></span>
+          </p>
+        </div>
+
+        <!-- ===================== Motorista ===================== -->
+        <details open>
+          <summary class="flex items-center gap-2">
+            Motorista
+          </summary>
+
+          <table>
+            <tbody>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">NOME:</td>
+                <td><%= motorista?.nomeCompleto || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">CNH:</td>
+                <td><%= motorista?.CNH || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">CPF:</td>
+                <td><%= motorista?.CPF || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">E-MAIL:</td>
+                <td><%= motorista?.email || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">TELEFONE:</td>
+                <td><%= motorista?.telefone || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">FILIAL / CARGO:</td>
+                <td><%= motorista?.filial || '-' %> • <%= motorista?.cargo || '-' %></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- ===================== Veículo ===================== -->
+        <details open>
+          <summary class="flex items-center gap-2">
+            Veículo
+          </summary>
+
+          <table>
+            <tbody>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">Placa:</td>
+                <td><%= veiculo?.numeroPlaca || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">Modelo:</td>
+                <td><%= veiculo?.marcaModelo || 'Indefinido' %></td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-right w-44 border-r border-gray-200">Cor:</td>
+                <td><%= veiculo?.cor || 'Indefinido' %></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- ===================== Helper EJS ===================== -->
+        <%
+          function badgeFor(check){
+            if(!check) return { cls:'b-pend', txt:'Pendente' };
+            if(check.status === true) return { cls:'b-ok', txt:'Concluído' };
+            if(check.status === false && check.justificativa && String(check.justificativa).trim() !== '') return { cls:'b-just', txt:'Justificado' };
+            return { cls:'b-pend', txt:'Pendente' };
+          }
+
+          function showVal(v){
+            return (v !== null && v !== undefined && String(v).trim() !== '') ? v : 'Indefinido';
+          }
+        %>
+
+        <!-- ===================== Checklist por Dia ===================== -->
+        <details open>
+          <summary class="flex items-center gap-2">
+            Checklists do Ciclo (Sexta / Sábado / Segunda)
+          </summary>
+
+          <!-- Cards dos 3 dias -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            <!-- SEXTA -->
+            <%
+              const bFri = badgeFor(SextaFeira);
+            %>
+            <div class="bg-white border rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-bold text-gray-900">Sexta</div>
+                <span class="badge <%= bFri.cls %>"><%= bFri.txt %></span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto nível combustível</div>
+                  <% if (SextaFeira?.fotoNivelCombustivel) { %>
+                    <a href="<%= SextaFeira.fotoNivelCombustivel %>" target="_blank">
+                      <img class="imgThumb" src="<%= SextaFeira.fotoNivelCombustivel %>" alt="Nível Combustível (Sexta)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto Nota Fiscal</div>
+                  <% if (SextaFeira?.fotoNotaFiscal) { %>
+                    <a href="<%= SextaFeira.fotoNotaFiscal %>" target="_blank">
+                      <img class="imgThumb" src="<%= SextaFeira.fotoNotaFiscal %>" alt="Nota Fiscal (Sexta)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div class="text-sm">
+                  <div><span class="font-semibold">KM:</span> <%= showVal(SextaFeira?.kilometragem) %></div>
+                  <div><span class="font-semibold">Combustível:</span> <%= showVal(SextaFeira?.tipoCombustivel) %></div>
+                  <div><span class="font-semibold">NF:</span> <%= showVal(SextaFeira?.numeroNotaFiscal) %></div>
+                  <div><span class="font-semibold">Estrada:</span> <%= showVal(SextaFeira?.estrada) %></div>
+                  <div><span class="font-semibold">Cidade:</span> <%= showVal(SextaFeira?.cidade) %></div>
+                </div>
+
+                <div class="text-sm">
+                  <div class="font-semibold">Observação</div>
+                  <div class="text-gray-700"><%= showVal(SextaFeira?.observacao) %></div>
+                </div>
+
+                <% if (SextaFeira?.justificativa) { %>
+                  <div class="text-sm">
+                    <div class="font-semibold">Justificativa</div>
+                    <div class="text-gray-700"><%= SextaFeira.justificativa %></div>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <!-- SÁBADO -->
+            <%
+              const bSat = badgeFor(Sabado);
+            %>
+            <div class="bg-white border rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-bold text-gray-900">Sábado</div>
+                <span class="badge <%= bSat.cls %>"><%= bSat.txt %></span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto nível combustível</div>
+                  <% if (Sabado?.fotoNivelCombustivel) { %>
+                    <a href="<%= Sabado.fotoNivelCombustivel %>" target="_blank">
+                      <img class="imgThumb" src="<%= Sabado.fotoNivelCombustivel %>" alt="Nível Combustível (Sábado)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto Nota Fiscal</div>
+                  <% if (Sabado?.fotoNotaFiscal) { %>
+                    <a href="<%= Sabado.fotoNotaFiscal %>" target="_blank">
+                      <img class="imgThumb" src="<%= Sabado.fotoNotaFiscal %>" alt="Nota Fiscal (Sábado)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div class="text-sm">
+                  <div><span class="font-semibold">KM:</span> <%= showVal(Sabado?.kilometragem) %></div>
+                  <div><span class="font-semibold">Combustível:</span> <%= showVal(Sabado?.tipoCombustivel) %></div>
+                  <div><span class="font-semibold">NF:</span> <%= showVal(Sabado?.numeroNotaFiscal) %></div>
+                  <div><span class="font-semibold">Estrada:</span> <%= showVal(Sabado?.estrada) %></div>
+                  <div><span class="font-semibold">Cidade:</span> <%= showVal(Sabado?.cidade) %></div>
+                </div>
+
+                <div class="text-sm">
+                  <div class="font-semibold">Observação</div>
+                  <div class="text-gray-700"><%= showVal(Sabado?.observacao) %></div>
+                </div>
+
+                <% if (Sabado?.justificativa) { %>
+                  <div class="text-sm">
+                    <div class="font-semibold">Justificativa</div>
+                    <div class="text-gray-700"><%= Sabado.justificativa %></div>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <!-- SEGUNDA -->
+            <%
+              const bMon = badgeFor(SegundaFeira);
+            %>
+            <div class="bg-white border rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-bold text-gray-900">Segunda</div>
+                <span class="badge <%= bMon.cls %>"><%= bMon.txt %></span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto nível combustível</div>
+                  <% if (SegundaFeira?.fotoNivelCombustivel) { %>
+                    <a href="<%= SegundaFeira.fotoNivelCombustivel %>" target="_blank">
+                      <img class="imgThumb" src="<%= SegundaFeira.fotoNivelCombustivel %>" alt="Nível Combustível (Segunda)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div>
+                  <div class="text-xs text-gray-500 mb-1">Foto Nota Fiscal</div>
+                  <% if (SegundaFeira?.fotoNotaFiscal) { %>
+                    <a href="<%= SegundaFeira.fotoNotaFiscal %>" target="_blank">
+                      <img class="imgThumb" src="<%= SegundaFeira.fotoNotaFiscal %>" alt="Nota Fiscal (Segunda)">
+                    </a>
+                  <% } else { %>
+                    <div class="placeholder">Sem foto</div>
+                  <% } %>
+                </div>
+
+                <div class="text-sm">
+                  <div><span class="font-semibold">KM:</span> <%= showVal(SegundaFeira?.kilometragem) %></div>
+                  <div><span class="font-semibold">Combustível:</span> <%= showVal(SegundaFeira?.tipoCombustivel) %></div>
+                  <div><span class="font-semibold">NF:</span> <%= showVal(SegundaFeira?.numeroNotaFiscal) %></div>
+                  <div><span class="font-semibold">Estrada:</span> <%= showVal(SegundaFeira?.estrada) %></div>
+                  <div><span class="font-semibold">Cidade:</span> <%= showVal(SegundaFeira?.cidade) %></div>
+                </div>
+
+                <div class="text-sm">
+                  <div class="font-semibold">Observação</div>
+                  <div class="text-gray-700"><%= showVal(SegundaFeira?.observacao) %></div>
+                </div>
+
+                <% if (SegundaFeira?.justificativa) { %>
+                  <div class="text-sm">
+                    <div class="font-semibold">Justificativa</div>
+                    <div class="text-gray-700"><%= SegundaFeira.justificativa %></div>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+          </div>
+        </details>
+
+      </section>
+    </section>
+  </div>
+
+  <!-- Scripts (mantive os seus) -->
+  <script src="/js/cdn.min.js"></script>
+  <script src="/js/index.mjs"></script>
+  <script src="/js/flatpickr.js"></script>
+  <script src="/js/weekDay.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body>
+</html>

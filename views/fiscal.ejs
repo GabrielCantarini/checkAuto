@@ -1,0 +1,660 @@
+<%- include('partials/head') %>
+
+    <body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+        <div class="flex h-screen">
+            <!-- Sidebar -->
+            <%- include('partials/sidebar') %>
+
+                <!-- Main Content -->
+                <div class="flex-1 flex flex-col overflow-hidden">
+                    <!-- Header Moderno -->
+                    <header class="bg-white shadow-lg border-b border-gray-200">
+                        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+                                        <div
+                                            class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                                            <i class="fas fa-clipboard-check text-white text-xl"></i>
+                                        </div>
+                                        Gestão de Checklists
+                                    </h1>
+                                    <p class="text-gray-600 mt-2 flex items-center">
+                                        <i class="fas fa-calendar text-blue-500 mr-2"></i>
+                                        <span class="font-medium">
+                                            <%= diaSelecionado %>
+                                        </span>
+                                        <span class="mx-2">•</span>
+                                        <!-- ✅ CORREÇÃO: Mostrar período correto -->
+                                        <span>Fim de semana: <%= friday %> a <%= monday %></span>
+                                    </p>
+                                </div>
+
+                                <!-- Cards de Estatísticas no Header -->
+                                <div class="hidden lg:flex space-x-4">
+                                    <div
+                                        class="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white text-center min-w-[80px] shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.completos %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Completos</div>
+                                    </div>
+                                    <div
+                                        class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl p-4 text-white text-center min-w-[80px] shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.parciais %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Parciais</div>
+                                    </div>
+                                    <div
+                                        class="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-4 text-white text-center min-w-[80px] shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.pendentes %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Pendentes</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Main Content Area -->
+                    <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100">
+                        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+
+                            <!-- Painel de Controles Moderno -->
+                            <div class="bg-white rounded-2xl shadow-xl mb-8 overflow-hidden">
+                                <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
+                                    <h2 class="text-white font-semibold flex items-center">
+                                        <i class="fas fa-sliders-h mr-2"></i>
+                                        Controles de Navegação
+                                    </h2>
+                                </div>
+
+                                <div class="p-6">
+                                    <div
+                                        class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+
+                                        <!-- Navegação de Data -->
+                                        <div class="flex items-center space-x-3">
+                                            <form action="/week" method="get" class="flex items-center">
+                                                <div class="relative">
+                                                    <input id="datepicker" type="date" name="date"
+                                                        value="<%= fridayISO %>"
+                                                        class="pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm">
+                                                    <div
+                                                        class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                        <i class="fas fa-calendar text-gray-400"></i>
+                                                    </div>
+                                                </div>
+                                                <button type="submit"
+                                                    class="ml-3 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                                                    <i class="fas fa-search"></i>
+                                                </button>
+                                            </form>
+
+                                            <div class="flex items-center bg-gray-100 rounded-xl p-1">
+                                                <button id="prev-week"
+                                                    class="p-2 text-gray-600 hover:text-blue-600 hover:bg-white rounded-lg transition-all duration-200 shadow-sm">
+                                                    <i class="fas fa-chevron-left"></i>
+                                                </button>
+
+                                                <button id="reset-week"
+                                                    class="px-4 py-2 text-sm text-gray-600 hover:text-blue-600 hover:bg-white rounded-lg transition-all duration-200 shadow-sm mx-1">
+                                                    Hoje
+                                                </button>
+
+                                                <button id="next-week"
+                                                    class="p-2 text-gray-600 hover:text-blue-600 hover:bg-white rounded-lg transition-all duration-200 shadow-sm">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Busca -->
+                                        <div class="relative">
+                                            <input id="searchInput" type="text" placeholder="Buscar motorista..."
+                                                class="pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-80 transition-all duration-200 bg-white shadow-sm">
+                                            <div
+                                                class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <i class="fas fa-search text-gray-400"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cards de Estatísticas Mobile -->
+                            <div class="lg:hidden mb-6">
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div
+                                        class="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white text-center shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.completos %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Completos</div>
+                                    </div>
+                                    <div
+                                        class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl p-4 text-white text-center shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.parciais %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Parciais</div>
+                                    </div>
+                                    <div
+                                        class="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-4 text-white text-center shadow-lg">
+                                        <div class="text-2xl font-bold">
+                                            <%= stats.pendentes %>
+                                        </div>
+                                        <div class="text-xs opacity-90">Pendentes</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tabela Moderna -->
+                            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                                <div
+                                    class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
+                                    <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                        <i class="fas fa-table text-blue-600 mr-2"></i>
+                                        Lista de Motoristas
+                                        <span class="ml-auto text-sm text-gray-500">
+                                            <span id="visibleCount">
+                                                <%= checklists.length %>
+                                            </span> motoristas
+                                        </span>
+                                    </h3>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                                            <tr>
+                                                <th
+                                                    class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-user mr-2 text-blue-500"></i>
+                                                        Motorista
+                                                    </div>
+                                                </th>
+                                                <!-- ✅ CORREÇÃO: Cabeçalho com datas corretas -->
+                                                <th
+                                                    class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center justify-center">
+                                                        <i class="fas fa-calendar-day mr-2 text-green-500"></i>
+                                                        <div class="text-center">
+                                                            <div>Início do Fim de Semana</div>
+                                                            <div class="text-xs font-normal text-gray-400 mt-1">
+                                                                Sexta (<%= friday %>) ou Sábado (<%= saturday %>)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                                <th
+                                                    class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center justify-center">
+                                                        <i class="fas fa-calendar-check mr-2 text-blue-500"></i>
+                                                        <div class="text-center">
+                                                            <div>Final do Fim de Semana</div>
+                                                            <div class="text-xs font-normal text-gray-400 mt-1">
+                                                                Segunda-feira (<%= monday %>)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                                <th
+                                                    class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-building mr-2 text-purple-500"></i>
+                                                        Filial
+                                                    </div>
+                                                </th>
+                                                <th
+                                                    class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-briefcase mr-2 text-orange-500"></i>
+                                                        Cargo
+                                                    </div>
+                                                </th>
+                                                <th
+                                                    class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    <div class="flex items-center justify-center">
+                                                        <i class="fas fa-cogs mr-2 text-gray-500"></i>
+                                                        Ações
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200" id="motoristaTableBody">
+                                            <% checklists.forEach((motorista, index)=> { %>
+                                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 motorista-row"
+                                                    data-nome="<%= motorista.nomeCompleto.toLowerCase() %>"
+                                                    data-email="<%= motorista.email.toLowerCase() %>"
+                                                    data-filial="<%= motorista.filial.toLowerCase() %>">
+
+                                                    <!-- Motorista -->
+                                                    <td class="px-6 py-4">
+                                                        <div class="flex items-center">
+                                                            <div class="flex-shrink-0 h-12 w-12">
+                                                                <div
+                                                                    class="h-12 w-12 rounded-full bg-gradient-to-r from-blue-400 to-blue-500 flex items-center justify-center shadow-lg">
+                                                                    <span class="text-white font-bold text-sm">
+                                                                        <%= motorista.nomeCompleto.split(' ').map(n => n[0]).join('').substring(0, 2) %>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-semibold text-gray-900">
+                                                        <%= motorista.nomeCompleto %>
+                                                    </div>
+                                                    <div class="text-sm text-gray-500 flex items-center mt-1">
+                                                        <i class="fas fa-envelope text-gray-400 mr-1"></i>
+                                                        <%= motorista.email %>
+                                                    </div>
+                                                    <div class="text-sm text-gray-500 flex items-center">
+                                                        <i class="fas fa-phone text-gray-400 mr-1"></i>
+                                                        <%= motorista.telefone %>
+                                                    </div>
+                                                    <!-- ✅ ADICIONAR: Mostrar datas reais se disponíveis (para debug) -->
+                                                    <% if (motorista.fridayDate || motorista.saturdayDate || motorista.mondayDate) { %>
+                                                        <div class="text-xs text-blue-600 mt-1 flex items-center">
+                                                            <i class="fas fa-info-circle mr-1"></i>
+                                                            <% if (motorista.fridayDate) { %>Sexta: <%= motorista.fridayDate %><% } %>
+                                                            <% if (motorista.saturdayDate) { %><% if (motorista.fridayDate) { %> | <% } %>Sáb: <%= motorista.saturdayDate %><% } %>
+                                                            <% if (motorista.mondayDate) { %><% if (motorista.fridayDate || motorista.saturdayDate) { %> | <% } %>Seg: <%= motorista.mondayDate %><% } %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Status Início -->
+                                        <td class="px-6 py-4 text-center">
+                                            <% if (motorista.fridayStatus || motorista.saturdayStatus) { %>
+                                                <div class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-green-100 to-green-200 text-green-800 shadow-sm">
+                                                    <i class="fas fa-check-circle mr-2"></i>
+                                                    <div class="text-center">
+                                                        <div>Concluído</div>
+                                                        <!-- ✅ MOSTRAR QUAL DIA FOI FEITO -->
+                                                        <div class="text-xs opacity-75">
+                                                            <% if (motorista.fridayStatus && motorista.saturdayStatus) { %>
+                                                                Sexta e Sábado
+                                                            <% } else if (motorista.fridayStatus) { %>
+                                                                Sexta-feira
+                                                            <% } else if (motorista.saturdayStatus) { %>
+                                                                Sábado
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <% } else { %>
+                                                <div class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-red-100 to-red-200 text-red-800 shadow-sm">
+                                                    <i class="fas fa-times-circle mr-2"></i>
+                                                    Pendente
+                                                </div>
+                                            <% } %>
+                                        </td>
+
+                                        <!-- Status Segunda -->
+                                        <td class="px-6 py-4 text-center">
+                                            <% if (motorista.mondayStatus) { %>
+                                                <div class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-green-100 to-green-200 text-green-800 shadow-sm">
+                                                    <i class="fas fa-check-circle mr-2"></i>
+                                                    Concluído
+                                                </div>
+                                            <% } else { %>
+                                                <div class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-red-100 to-red-200 text-red-800 shadow-sm">
+                                                    <i class="fas fa-times-circle mr-2"></i>
+                                                    Pendente
+                                                </div>
+                                            <% } %>
+                                        </td>
+
+                                        <!-- Filial -->
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 bg-purple-400 rounded-full mr-2"></div>
+                                                <span class="text-sm font-medium text-gray-900">
+                                                    <%= motorista.filial %>
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Cargo -->
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                              <!-- Cargo -->
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 bg-orange-400 rounded-full mr-2"></div>
+                                                <span class="text-sm font-medium text-gray-900">
+                                                    <%= motorista.cargo %>
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Ações -->
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center justify-center space-x-3">
+                                                <% if (motorista.fridayStatus || motorista.mondayStatus || motorista.saturdayStatus) { %>
+                                                    <a href="/detalhe/<%= motorista.idAgendamento %>"
+                                                        class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                                                        title="Ver Detalhes">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                <% } %>
+                                                
+                                                <% if (motorista.telefone && motorista.telefone !== ' Não informado') {
+                                                                            %>
+                                                                            <a href="https://wa.me/55<%= motorista.telefone.replace(/\D/g, '') %>"
+                                                                                target="_blank"
+                                                                                class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                                                                                title="WhatsApp">
+                                                                                <i class="fab fa-whatsapp"></i>
+                                                                            </a>
+                                                                            <% } %>
+                                                                </div>
+                                                    </td>
+                                                </tr>
+                                                <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Rodapé da Tabela -->
+                                <div
+                                    class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-t border-gray-200">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-sm text-gray-600 flex items-center">
+                                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                                            Mostrando <span class="font-semibold text-blue-600" id="visibleCountFooter">
+                                                <%= checklists.length %>
+                                            </span> de <%= checklists.length %> motoristas
+                                        </div>
+                                        <div class="text-sm text-gray-500 flex items-center">
+                                            <i class="fas fa-clock mr-2"></i>
+                                            <!-- ✅ CORREÇÃO: Mostrar período selecionado -->
+                                            Período: <%= friday %> a <%= monday %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ✅ ADICIONAR: Card de Informações do Período -->
+                            <div
+                                class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                                    <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                                    Informações do Período Selecionado
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm">
+                                        <div class="flex items-center mb-2">
+                                            <i class="fas fa-calendar-day text-green-500 mr-2"></i>
+                                            <span class="font-medium text-gray-700">Início do Fim de Semana</span>
+                                        </div>
+                                        <div class="text-gray-600">
+                                            <div>Sexta-feira: <%= friday %>
+                                            </div>
+                                            <div>Sábado: <%= saturday %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-4 shadow-sm">
+                                        <div class="flex items-center mb-2">
+                                            <i class="fas fa-calendar-check text-blue-500 mr-2"></i>
+                                            <span class="font-medium text-gray-700">Final do Fim de Semana</span>
+                                        </div>
+                                        <div class="text-gray-600">
+                                            <div>Segunda-feira: <%= monday %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-4 shadow-sm">
+                                        <div class="flex items-center mb-2">
+                                            <i class="fas fa-chart-pie text-purple-500 mr-2"></i>
+                                            <span class="font-medium text-gray-700">Resumo</span>
+                                        </div>
+                                        <div class="text-gray-600 text-xs">
+                                            <div>✅ Completos: <%= stats.completos %>
+                                            </div>
+                                            <div>⚠️ Parciais: <%= stats.parciais %>
+                                            </div>
+                                            <div>❌ Pendentes: <%= stats.pendentes %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+        </div>
+
+        <!-- Loading Overlay Moderno -->
+        <div id="loadingScreen"
+            class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-95 backdrop-blur-sm z-50 hidden">
+            <div class="flex flex-col items-center">
+                <div class="flex space-x-2 mb-6">
+                    <div
+                        class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce [animation-delay:-0.3s]">
+                    </div>
+                    <div
+                        class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce [animation-delay:-0.15s]">
+                    </div>
+                    <div class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce"></div>
+                </div>
+                <p class="text-gray-700 font-medium">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+        <!-- Aviso sobre dias permitidos -->
+        <div id="dayWarning"
+            class="fixed bottom-4 right-4 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-6 py-3 rounded-xl shadow-lg hidden">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <span class="text-sm font-medium">Apenas sextas-feiras e sábados são permitidos!</span>
+            </div>
+        </div>
+
+        <!-- JavaScript -->
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                // Elementos
+                const searchInput = document.getElementById("searchInput");
+                const tableRows = document.querySelectorAll(".motorista-row");
+                const visibleCount = document.getElementById("visibleCount");
+                const visibleCountFooter = document.getElementById("visibleCountFooter");
+                const datePicker = document.getElementById("datepicker");
+                const prevButton = document.getElementById("prev-week");
+                const nextButton = document.getElementById("next-week");
+                const resetButton = document.getElementById("reset-week");
+                const form = datePicker.closest("form");
+                const dayWarning = document.getElementById("dayWarning");
+
+                // ✅ CORREÇÃO: Dados do período atual
+                const currentPeriod = {
+                    friday: '<%= fridayISO %>',
+                    saturday: '<%= saturdayISO || saturday %>',
+                    monday: '<%= mondayISO || monday %>',
+                    fridayFormatted: '<%= friday %>',
+                    saturdayFormatted: '<%= saturday %>',
+                    mondayFormatted: '<%= monday %>'
+                };
+
+                console.log('📅 Período carregado:', currentPeriod);
+
+                // Função para mostrar toast
+                function showToast(message, type = 'info') {
+                    const toast = document.createElement('div');
+                    toast.className = `p-4 rounded-xl shadow-lg text-white transform transition-all duration-300 translate-x-full ${type === 'success' ? 'bg-gradient-to-r from-green-500 to-green-600' :
+                            type === 'error' ? 'bg-gradient-to-r from-red-500 to-red-600' :
+                                type === 'warning' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' : 'bg-gradient-to-r from-blue-500 to-blue-600'
+                        }`;
+                    toast.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas ${type === 'success' ? 'fa-check-circle' :
+                            type === 'error' ? 'fa-times-circle' :
+                                type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'
+                        } mr-2"></i>
+                        ${message}
+                    </div>
+                `;
+
+                    document.getElementById('toastContainer').appendChild(toast);
+
+                    setTimeout(() => toast.classList.remove('translate-x-full'), 100);
+                    setTimeout(() => {
+                        toast.classList.add('translate-x-full');
+                        setTimeout(() => toast.remove(), 300);
+                    }, 3000);
+                }
+
+                // Função de busca
+                function filterTable() {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    let visibleRows = 0;
+
+                    tableRows.forEach(row => {
+                        const nome = row.dataset.nome || '';
+                        const email = row.dataset.email || '';
+                        const filial = row.dataset.filial || '';
+
+                        const matches = nome.includes(searchTerm) ||
+                            email.includes(searchTerm) ||
+                            filial.includes(searchTerm);
+
+                        if (matches) {
+                            row.style.display = '';
+                            visibleRows++;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    visibleCount.textContent = visibleRows;
+                    visibleCountFooter.textContent = visibleRows;
+                }
+
+                // Event listener para busca
+                searchInput.addEventListener("input", filterTable);
+
+                // ✅ CORREÇÃO: Validação de data melhorada
+                function validateDate(dateString) {
+                    const selectedDate = new Date(dateString + 'T12:00:00'); // Meio-dia para evitar problemas de timezone
+                    const dayOfWeek = selectedDate.getDay();
+                    console.log('🔍 Validando data:', dateString, 'Dia da semana:', dayOfWeek);
+                    return dayOfWeek === 5 || dayOfWeek === 6; // 5 = sexta, 6 = sábado
+                }
+
+                // Função para mostrar loading
+                function showLoading() {
+                    document.getElementById('loadingScreen').classList.remove('hidden');
+                }
+
+                // ✅ CORREÇÃO: Funções de navegação melhoradas
+                function formatDateString(date) {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                }
+
+                function getFridayOfWeek(date) {
+                    const d = new Date(date);
+                    const day = d.getDay();
+
+                    if (day === 5) { // Se é sexta
+                        return d;
+                    } else if (day === 6) { // Se é sábado
+                        const friday = new Date(d);
+                        friday.setDate(d.getDate() - 1);
+                        return friday;
+                    } else {
+                        // Para outros dias, ir para a sexta mais próxima
+                        const daysUntilFriday = (5 - day + 7) % 7;
+                        const friday = new Date(d);
+                        friday.setDate(d.getDate() + daysUntilFriday);
+                        return friday;
+                    }
+                }
+
+                function updateDate(days) {
+                    const currentDate = new Date(datePicker.value + 'T12:00:00');
+                    currentDate.setDate(currentDate.getDate() + days);
+
+                    // Ajustar para sexta da semana
+                    const fridayDate = getFridayOfWeek(currentDate);
+                    const newDateString = formatDateString(fridayDate);
+
+                    console.log('📅 Navegando para:', newDateString);
+
+                    if (validateDate(newDateString)) {
+                        showLoading();
+                        datePicker.value = newDateString;
+                        form.submit();
+                    } else {
+                        showToast('Erro ao calcular data. Tente novamente.', 'error');
+                    }
+                }
+
+                // Event listeners para navegação
+                prevButton.addEventListener("click", () => updateDate(-7));
+                nextButton.addEventListener("click", () => updateDate(7));
+
+                resetButton.addEventListener("click", function () {
+                    const today = getFridayOfWeek(new Date());
+                    const todayString = formatDateString(today);
+                    console.log('📅 Voltando para hoje:', todayString);
+                    showLoading();
+                    datePicker.value = todayString;
+                    form.submit();
+                });
+
+                // ✅ CORREÇÃO: Validação ao alterar data manualmente
+                datePicker.addEventListener("change", function () {
+                    const selectedDate = this.value;
+                    console.log('📅 Data selecionada manualmente:', selectedDate);
+
+                    if (!validateDate(selectedDate)) {
+                        showToast('Apenas sextas-feiras e sábados são permitidos!', 'warning');
+                        dayWarning.classList.remove('hidden');
+                        setTimeout(() => {
+                            dayWarning.classList.add('hidden');
+                        }, 3000);
+
+                        // Reverter para sexta mais próxima
+                        const fridayDate = getFridayOfWeek(new Date(selectedDate + 'T12:00:00'));
+                        const correctedDate = formatDateString(fridayDate);
+                        console.log('📅 Corrigindo para:', correctedDate);
+                        this.value = correctedDate;
+                    }
+                });
+
+                // Loading ao submeter form
+                form.addEventListener('submit', showLoading);
+
+                // ✅ INICIALIZAÇÃO COM LOGS DETALHADOS
+                console.log('📊 Sistema Fiscal carregado:', {
+                    periodo: currentPeriod,
+                    motoristas: <%= checklists.length %>,
+                    estatisticas: {
+                        completos: <%= stats.completos %>,
+                        parciais: <%= stats.parciais %>,
+                        pendentes: <%= stats.pendentes %>
+                },
+                    dataAtual: datePicker.value
+                });
+
+                showToast(`Período carregado: ${currentPeriod.fridayFormatted} a ${currentPeriod.mondayFormatted}`, 'success');
+            });
+        </script>
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    </body>
+
+    </html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<%- include('partials/head') %>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <%- include('partials/sidebar') %>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+                                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                                    <i class="fas fa-car-side text-white text-xl"></i>
+                                </div>
+                                Editar Veículo
+                            </h1>
+                            <p class="text-gray-600 mt-2">
+                                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                                Atualize as informações do veículo <%= veiculo.numeroPlaca %>
+                            </p>
+                        </div>
+                        
+                        <!-- Breadcrumb -->
+                        <nav class="flex" aria-label="Breadcrumb">
+                            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                                <li class="inline-flex items-center">
+                                    <a href="/painelMotorista" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
+                                        <i class="fas fa-home mr-2"></i>
+                                        Dashboard
+                                    </a>
+                                </li>
+                                <li>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                                        <a href="/listar-veiculos" class="text-sm font-medium text-gray-700 hover:text-blue-600">
+                                            Veículos
+                                        </a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                                        <span class="text-sm font-medium text-gray-500">Editar</span>
+                                    </div>
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100">
+                <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                    
+                    <!-- Mensagens de Feedback -->
+                    <% if (message) { %>
+                        <div class="mb-6 p-4 rounded-xl border-l-4 <%= message.type === 'success' ? 'bg-green-50 border-green-400' : 'bg-red-50 border-red-400' %> shadow-sm">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas <%= message.type === 'success' ? 'fa-check-circle text-green-400' : 'fa-exclamation-circle text-red-400' %> text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium <%= message.type === 'success' ? 'text-green-800' : 'text-red-800' %>">
+                                        <%= message.title %>
+                                    </h3>
+                                    <p class="mt-1 text-sm <%= message.type === 'success' ? 'text-green-700' : 'text-red-700' %>">
+                                        <%= message.text %>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <!-- Formulário de Edição -->
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                        <form id="editarVeiculo" action="/atualizar-veiculo/<%= veiculo.id %>" method="POST" enctype="multipart/form-data">
+                            
+                            <!-- Header do Formulário -->
+                            <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-6">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <i class="fas fa-car-side mr-3"></i>
+                                    Atualizar Informações do Veículo
+                                </h2>
+                                <p class="text-orange-100 mt-2">
+                                    ID: <%= veiculo.id %> | Cadastrado em: <%= new Date(veiculo.createdAt).toLocaleDateString('pt-BR') %>
+                                </p>
+                            </div>
+
+                            <!-- Conteúdo do Formulário -->
+                            <div class="p-8">
+                                
+                                <!-- Dados Básicos -->
+                                <div class="mb-8">
+                                    <div class="border-b border-gray-200 pb-4 mb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-car text-blue-600"></i>
+                                            </div>
+                                            Dados Básicos
+                                        </h3>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <!-- Placa -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-hashtag mr-2 text-blue-500"></i>
+                                                Placa do Veículo *
+                                            </label>
+                                            <input type="text" 
+                                                   id="numeroPlaca"
+                                                   name="numeroPlaca" 
+                                                   value="<%= veiculo.numeroPlaca %>"
+                                                   placeholder="ABC-1234"
+                                                   class="maisculo w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm"
+                                                   maxlength="8" 
+                                                   required>
+                                            <p id="erroPlaca" class="text-red-500 text-sm mt-2 hidden flex items-center">
+                                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                                A placa é obrigatória.
+                                            </p>
+                                        </div>
+
+                                        <!-- Marca/Modelo -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-car-side mr-2 text-purple-500"></i>
+                                                Marca / Modelo
+                                            </label>
+                                            <input type="text" 
+                                                   name="marcaModelo" 
+                                                   value="<%= veiculo.marcaModelo || '' %>"
+                                                   placeholder="Ex: FIAT UNO"
+                                                   class="maisculo w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm"
+                                                   maxlength="100">
+                                        </div>
+
+                                        <!-- Cor -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-palette mr-2 text-pink-500"></i>
+                                                Cor
+                                            </label>
+                                            <input type="text" 
+                                                   name="cor" 
+                                                   value="<%= veiculo.cor || '' %>"
+                                                   placeholder="Ex: BRANCO"
+                                                   class="maisculo w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm"
+                                                   maxlength="50">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Motorista Responsável -->
+                                <div class="mb-8">
+                                    <div class="border-b border-gray-200 pb-4 mb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-user-tie text-green-600"></i>
+                                            </div>
+                                            Motorista Responsável
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mt-1">Selecione o motorista responsável pelo veículo</p>
+                                    </div>
+
+                                    <div class="relative">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            <i class="fas fa-user-tie mr-2 text-green-500"></i>
+                                            Motorista Responsável *
+                                        </label>
+                                        <input type="text"
+                                               id="motoristaSearchInput"
+                                               placeholder="Pesquisar motorista por nome..."
+                                               autocomplete="off"
+                                               value="<%= motoristaInicial ? motoristaInicial.nomeCompleto : '' %>"
+                                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 bg-white shadow-sm">
+                                        <input type="hidden" id="idMotorista" name="idMotorista" value="<%= veiculo.idMotorista || '' %>">
+                                        <div id="motoristaSearchResults" class="absolute z-10 w-full bg-white border border-gray-300 rounded-xl shadow-lg mt-1 max-h-60 overflow-y-auto hidden">
+                                            <!-- Resultados da pesquisa serão injetados aqui -->
+                                        </div>
+                                        <p id="erroMotorista" class="text-red-500 text-sm mt-2 hidden flex items-center">
+                                            <i class="fas fa-exclamation-circle mr-1"></i>
+                                            O motorista responsável é obrigatório.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Consumo e Autonomia -->
+                                <div class="mb-8">
+                                    <div class="border-b border-gray-200 pb-4 mb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-gas-pump text-green-600"></i>
+                                            </div>
+                                            Consumo e Autonomia
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mt-1">Informações sobre consumo médio do veículo (opcional)</p>
+                                    </div>
+
+                                    <!-- Tipo de Combustível -->
+                                    <div class="mb-6">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            <i class="fas fa-oil-can mr-2 text-blue-500"></i>
+                                            Tipo de Combustível Principal
+                                        </label>
+                                        <select name="tipoCombustivel" 
+                                                id="tipoCombustivel"
+                                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm">
+                                            <option value="">Selecione o tipo de combustível</option>
+                                            <option value="GASOLINA" <%= veiculo.tipoCombustivel === 'GASOLINA' ? 'selected' : '' %>>Gasolina</option>
+                                            <option value="ETANOL" <%= veiculo.tipoCombustivel === 'ETANOL' ? 'selected' : '' %>>Etanol</option>
+                                            <option value="DIESEL" <%= veiculo.tipoCombustivel === 'DIESEL' ? 'selected' : '' %>>Diesel</option>
+                                            <option value="GAS" <%= veiculo.tipoCombustivel === 'GAS' ? 'selected' : '' %>>Gás (GNV)</option>
+                                            <option value="FLEX" <%= veiculo.tipoCombustivel === 'FLEX' ? 'selected' : '' %>>Flex (Gasolina/Etanol)</option>
+                                            tipoCombustivel === 'HIBRIDO' ? 'selected' : '' %>>Híbrido</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Grid de Autonomias -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        <!-- Autonomia Gasolina -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-gas-pump mr-2 text-red-500"></i>
+                                                Autonomia Gasolina
+                                            </label>
+                                            <div class="relative">
+                                                <input type="number" 
+                                                       name="autonomiaGasolina" 
+                                                       value="<%= veiculo.autonomiaGasolina || '' %>"
+                                                       placeholder="12.5"
+                                                       step="0.1"
+                                                       min="0"
+                                                       max="50"
+                                                       class="w-full px-4 py-3 pr-16 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm">
+                                                <span class="absolute right-3 top-3 text-gray-500 text-sm">km/l</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Autonomia Etanol -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-leaf mr-2 text-green-500"></i>
+                                                Autonomia Etanol
+                                            </label>
+                                            <div class="relative">
+                                                <input type="number" 
+                                                       name="autonomiaEtanol" 
+                                                       value="<%= veiculo.autonomiaEtanol || '' %>"
+                                                       placeholder="8.5"
+                                                       step="0.1"
+                                                       min="0"
+                                                       max="50"
+                                                       class="w-full px-4 py-3 pr-16 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm">
+                                                <span class="absolute right-3 top-3 text-gray-500 text-sm">km/l</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Autonomia Diesel -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-truck mr-2 text-yellow-500"></i>
+                                                Autonomia Diesel
+                                            </label>
+                                            <div class="relative">
+                                                <input type="number" 
+                                                       name="autonomiaDiesel" 
+                                                       value="<%= veiculo.autonomiaDiesel || '' %>"
+                                                       placeholder="15.0"
+                                                       step="0.1"
+                                                       min="0"
+                                                       max="50"
+                                                       class="w-full px-4 py-3 pr-16 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm">
+                                                <span class="absolute right-3 top-3 text-gray-500 text-sm">km/l</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Autonomia Gás -->
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-fire mr-2 text-purple-500"></i>
+                                                Autonomia Gás (GNV)
+                                            </label>
+                                            <div class="relative">
+                                                <input type="number" 
+                                                       name="autonomiaGas" 
+                                                       value="<%= veiculo.autonomiaGas || '' %>"
+                                                       placeholder="14.0"
+                                                       step="0.1"
+                                                       min="0"
+                                                       max="50"
+                                                       class="w-full px-4 py-3 pr-16 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 bg-white shadow-sm">
+                                                <span class="absolute right-3 top-3 text-gray-500 text-sm">km/m³</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Seção de Fotos -->
+                                <div class="mb-8">
+                                    <div class="border-b border-gray-200 pb-4 mb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-camera text-purple-600"></i>
+                                            </div>
+                                            Fotos do Veículo
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mt-1">Atualize as fotos do veículo (opcional)</p>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        <% for (let i = 1; i <= 4; i++) { %>
+                                        <div class="bg-gray-50 rounded-xl p-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                                <i class="fas fa-image mr-2 text-blue-500"></i>
+                                                Foto <%= i %>
+                                            </label>
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-full h-32 bg-gray-200 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                                                    <img id="preview_<%= i %>" 
+                                                         class="w-full h-full object-cover <%= veiculo[`foto${i}Veiculo`] ? '' : 'hidden' %>" 
+                                                         src="<%= veiculo[`foto${i}Veiculo`] || '' %>"
+                                                         alt="Preview <%= i %>">
+                                                    <div id="placeholder_<%= i %>" class="text-gray-400 text-center <%= veiculo[`foto${i}Veiculo`] ? 'hidden' : '' %>">
+                                                        <i class="fas fa-camera text-2xl mb-2"></i>
+                                                        <p class="text-xs">Nenhuma foto</p>
+                                                    </div>
+                                                </div>
+                                                <input type="file" 
+                                                       name="fotosVeiculo" 
+                                                       id="foto<%= i %>Veiculo"
+                                                       accept="image/*"
+                                                       onchange="previewImage(event, <%= i %>)"
+                                                       class="block w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 transition-all duration-200">
+                                                <% if (veiculo[`foto${i}Veiculo`]) { %>
+                                                <p class="text-xs text-gray-500 mt-1">Deixe em branco para manter a foto atual</p>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Informações do Sistema -->
+                                <div class="mt-8 pt-6 border-t border-gray-200">
+                                    <div class="bg-blue-50 rounded-xl p-6">
+                                        <h4 class="text-sm font-semibold text-blue-900 mb-3 flex items-center">
+                                            <i class="fas fa-info-circle mr-2"></i>
+                                            Informações do Sistema
+                                        </h4>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm text-blue-800">
+                                            <div class="flex flex-col">
+                                                <span class="text-blue-600">ID do Veículo:</span>
+                                                <span class="font-medium"><%= veiculo.id %></span>
+                                            </div>
+                                            <div class="flex flex-col">
+                                                <span class="text-blue-600">Cadastrado em:</span>
+                                                <span class="font-medium"><%= new Date(veiculo.createdAt).toLocaleDateString('pt-BR') %></span>
+                                            </div>
+                                            <div class="flex flex-col">
+                                                <span class="text-blue-600">Última atualização:</span>
+                                                <span class="font-medium"><%= new Date(veiculo.updatedAt).toLocaleDateString('pt-BR') %></span>
+                                            </div>
+                                            <!-- Motorista Associado Atual -->
+                                            <div class="flex flex-col">
+                                                <span class="text-blue-600">Motorista Atual:</span>
+                                                <span class="font-medium">
+                                                    <%= veiculo.motorista ? veiculo.motorista.nomeCompleto : 'Não atribuído' %>
+                                                </span>
+                                            </div>
+                                            <!-- Tipo de Combustível -->
+                                            <% if (veiculo.tipoCombustivel) { %>
+                                            <div class="flex flex-col">
+                                                <span class="text-blue-600">Combustível:</span>
+                                                <span class="font-medium"><%= veiculo.tipoCombustivel %></span>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Botões de Ação -->
+                                <div class="mt-8 pt-6 border-t border-gray-200">
+                                    <div class="flex items-center justify-between">
+                                        <a href="/listar-veiculos" 
+                                           class="inline-flex items-center px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all duration-200">
+                                            <i class="fas fa-arrow-left mr-2"></i>
+                                            Voltar à Lista
+                                        </a>
+                                        
+                                        <div class="flex space-x-4">
+                                            <button type="button" 
+                                                    onclick="resetForm()"
+                                                    class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all duration-200 flex items-center">
+                                                <i class="fas fa-undo mr-2"></i>
+                                                Restaurar
+                                            </button>
+                                            
+                                            <button type="submit" 
+                                                    class="px-8 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center">
+                                                <i class="fas fa-save mr-2"></i>
+                                                Atualizar Veículo
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-95 backdrop-blur-sm z-50 hidden">
+        <div class="flex flex-col items-center">
+            <div class="flex space-x-2 mb-6">
+                <div class="w-4 h-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                <div class="w-4 h-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                <div class="w-4 h-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full animate-bounce"></div>
+            </div>
+            <p class="text-gray-700 font-medium">Atualizando veículo...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('editarVeiculo');
+            const motoristaSearchInput = document.getElementById('motoristaSearchInput');
+            const idMotoristaHiddenInput = document.getElementById('idMotorista');
+            const motoristaSearchResults = document.getElementById('motoristaSearchResults');
+            const erroMotorista = document.getElementById('erroMotorista');
+
+            let searchTimeout;
+            const motoristaInicialNome = '<%= motoristaInicial ? motoristaInicial.nomeCompleto : "" %>';
+
+            // Função para buscar motoristas
+            const fetchMotoristas = async (query) => {
+                if (query.length < 2) {
+                    motoristaSearchResults.classList.add('hidden');
+                    return;
+                }
+                try {
+                    const response = await fetch(`/api/motoristas/search?q=${encodeURIComponent(query)}`);
+                    const motoristas = await response.json();
+                    displayMotoristaResults(motoristas);
+                } catch (error) {
+                    console.error('Erro ao buscar motoristas:', error);
+                    motoristaSearchResults.classList.add('hidden');
+                }
+            };
+
+            // Função para exibir resultados da busca
+            const displayMotoristaResults = (motoristas) => {
+                motoristaSearchResults.innerHTML = '';
+                if (motoristas.length === 0) {
+                    motoristaSearchResults.innerHTML = '<div class="p-3 text-gray-500">Nenhum motorista encontrado.</div>';
+                    motoristaSearchResults.classList.remove('hidden');
+                    return;
+                }
+
+                motoristas.forEach(motorista => {
+                    const resultItem = document.createElement('div');
+                    resultItem.classList.add('flex', 'items-center', 'p-3', 'cursor-pointer', 'hover:bg-orange-50', 'transition-colors');
+                    resultItem.innerHTML = `
+                        <img src="${motorista.fotoPerfil || '/img/placeholder-user.png'}" 
+                             alt="${motorista.nomeCompleto}" 
+                             class="w-8 h-8 rounded-full object-cover mr-3 border border-gray-200">
+                        <span>${motorista.nomeCompleto}</span>
+                    `;
+                    resultItem.addEventListener('click', () => {
+                        motoristaSearchInput.value = motorista.nomeCompleto;
+                        idMotoristaHiddenInput.value = motorista.id;
+                        motoristaSearchResults.classList.add('hidden');
+                        erroMotorista.classList.add('hidden');
+                    });
+                    motoristaSearchResults.appendChild(resultItem);
+                });
+                motoristaSearchResults.classList.remove('hidden');
+            };
+
+            // Evento de input no campo de busca do motorista
+            motoristaSearchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                
+                // Só limpa o ID se o texto mudou do motorista inicial
+                if (motoristaSearchInput.value !== motoristaInicialNome) {
+                    idMotoristaHiddenInput.value = '';
+                }
+                
+                erroMotorista.classList.add('hidden');
+
+                const query = e.target.value;
+                searchTimeout = setTimeout(() => {
+                    fetchMotoristas(query);
+                }, 300);
+            });
+
+            // Ocultar resultados ao clicar fora
+            document.addEventListener('click', (e) => {
+                if (!motoristaSearchInput.contains(e.target) && !motoristaSearchResults.contains(e.target)) {
+                    motoristaSearchResults.classList.add('hidden');
+                }
+            });
+
+            // Preview de imagens
+            window.previewImage = function(event, index) { 
+                const input = event.target;
+                const file = input.files[0];
+                const preview = document.getElementById(`preview_${index}`);
+                const placeholder = document.getElementById(`placeholder_${index}`);
+
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        preview.src = e.target.result;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file) {
+                    alert('Por favor, selecione apenas arquivos de imagem (PNG, JPG, JPEG)');
+                    input.value = '';
+                    preview.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                }
+             };
+
+            // Maiúsculo automático
+            document.querySelectorAll('.maisculo').forEach(elemento => { 
+                elemento.addEventListener('input', function() {
+                    this.value = this.value.toUpperCase();
+                });
+             });
+
+            // Máscara para placa
+            const placaInput = document.getElementById('numeroPlaca');
+            placaInput.addEventListener('input', function() {
+                let value = this.value.replace(/[^A-Z0-9]/g, '');
+                
+                if (value.length > 3 && value.length <= 7) {
+                    if (/^[A-Z]{3}[0-9]{4}$/.test(value)) {
+                        value = value.replace(/([A-Z]{3})([0-9]{4})/, '$1-$2');
+                    }
+                }
+                this.value = value.substring(0, 8);
+            });
+
+            // Reset form
+            window.resetForm = function() {
+                if (confirm('Tem certeza que deseja restaurar os valores originais?')) {
+                    location.reload(); 
+                }
+            };
+
+            // Validação do formulário
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+
+                document.querySelectorAll('.text-red-500').forEach(el => el.classList.add('hidden'));
+
+                if (!form.numeroPlaca.value.trim()) {
+                    document.getElementById('erroPlaca').classList.remove('hidden');
+                    isValid = false;
+                }
+
+                if (!idMotoristaHiddenInput.value) {
+                    erroMotorista.classList.remove('hidden');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    document.getElementById('loadingScreen').classList.remove('hidden');
+                    setTimeout(() => {
+                        form.submit();
+                    }, 500);
+                } else {
+                    const firstError = document.querySelector('.text-red-500:not(.hidden)');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

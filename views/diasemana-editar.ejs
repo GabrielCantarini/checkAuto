@@ -1,0 +1,117 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-100">
+<div class="flex h-screen">
+  <%- include('partials/sidebar') %>
+
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <header class="bg-white border-b border-gray-200 px-6 py-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-semibold text-gray-800">
+            <i class="fas fa-calendar-check mr-2" style="color:#0891b2;"></i>
+            Editar Permissões — <span style="color:#0891b2;"><%= motorista.nomeCompleto %></span>
+          </h1>
+          <p class="text-xs text-gray-400 mt-0.5">
+            <%= motorista.filial || '—' %> • <%= motorista.cargo || '—' %>
+          </p>
+        </div>
+        <a href="/permissoes-dias"
+           style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;font-weight:500;background:#f3f4f6;border:1px solid #d1d5db;color:#4b5563;border-radius:4px;text-decoration:none;">
+          <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6">
+      <div style="max-width:600px;margin:0 auto;">
+
+        <form action="/diasemana/salvar/<%= motorista.id %>" method="POST">
+          <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+
+            <!-- Cabeçalho -->
+            <div style="padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                <i class="fas fa-calendar-check mr-1" style="color:#0891b2;"></i>
+                Dias liberados para checklist
+              </span>
+              <span style="font-size:11px;color:#9ca3af;">Marque os dias permitidos</span>
+            </div>
+
+            <!-- Tabela -->
+            <div style="padding:16px;overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="background:#f9fafb;">
+                    <% DIAS.forEach(dia => { %>
+                      <th style="border:1px solid #e5e7eb;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;">
+                        <%= DIAS_LABELS[dia] %>
+                      </th>
+                    <% }) %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <% DIAS.forEach(dia => {
+                      const liberado = !!(diasemana && diasemana[dia]);
+                    %>
+                      <td style="border:1px solid #e5e7eb;padding:14px 6px;text-align:center;">
+                        <input
+                          type="checkbox"
+                          name="<%= dia %>"
+                          value="on"
+                          id="cb_<%= dia %>"
+                          <%= liberado ? 'checked' : '' %>
+                          onchange="updateCount()"
+                          style="width:16px;height:16px;accent-color:#0891b2;cursor:pointer;">
+                      </td>
+                    <% }) %>
+                  </tr>
+                  <tr style="background:#f9fafb;">
+                    <% DIAS.forEach(dia => { %>
+                      <td style="border:1px solid #e5e7eb;padding:5px 4px;text-align:center;font-size:11px;color:#6b7280;font-weight:500;">
+                        <%= DIAS_LABELS[dia] %>
+                      </td>
+                    <% }) %>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Rodapé -->
+            <div style="padding:10px 16px;border-top:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;color:#6b7280;">
+                <i class="fas fa-calendar-check mr-1" style="color:#0891b2;"></i>
+                <strong id="countLiberados" style="color:#0891b2;">
+                  <%= DIAS.filter(d => !!(diasemana && diasemana[d])).length %>
+                </strong>
+                de <%= DIAS.length %> dias liberados
+              </span>
+              <button type="submit"
+                      style="display:inline-flex;align-items:center;gap:6px;padding:7px 18px;background:#0891b2;color:#fff;font-size:12px;font-weight:600;border:none;border-radius:4px;cursor:pointer;">
+                <i class="fas fa-save"></i> Salvar Permissões
+              </button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+  input[type=checkbox]:focus { outline:none; box-shadow:0 0 0 2px rgba(8,145,178,.25); }
+</style>
+
+<script>
+  function updateCount() {
+    const checked = document.querySelectorAll('input[type=checkbox]:checked').length;
+    document.getElementById('countLiberados').textContent = checked;
+  }
+</script>
+</body>
+</html>

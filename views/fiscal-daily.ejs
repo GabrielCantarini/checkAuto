@@ -1,0 +1,194 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-50">
+  <div class="flex h-screen">
+    <%- include('partials/sidebar') %>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                <i class="fas fa-calendar-day text-cyan-600 mr-3"></i>
+                Visão Diária • <%= dateBR %>
+              </h1>
+              <p class="text-sm text-gray-600 mt-1">
+                Dia: <span class="font-medium capitalize"><%= dayName %></span>
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                <i class="fas fa-info-circle mr-1"></i>
+                “Pendente” só conta quando o DiaSemana permite. Sem permissão = N/A. Checklist fora do dia permitido = EXTRA.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg">
+                <i class="fas fa-calendar-day mr-2"></i> Diário
+              </span>
+
+              <a href="/week"
+                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-calendar-week mr-2"></i> Semanal
+              </a>
+
+              <a href="/monthly"
+                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-calendar-alt mr-2"></i> Mensal
+              </a>
+
+              <a href="/yearly"
+                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-chart-area mr-2"></i> Anual
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <form action="/daily" method="get" class="flex items-center gap-2">
+              <div class="relative">
+                <input type="date" name="date" value="<%= dateISO %>"
+                  class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <i class="fas fa-calendar text-gray-400"></i>
+                </div>
+              </div>
+              <button type="submit" class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
+                <i class="fas fa-search"></i>
+              </button>
+            </form>
+
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="bg-white border rounded-lg px-4 py-2">
+                <div class="text-xs text-gray-500">Esperado (permitidos)</div>
+                <div class="text-lg font-bold text-gray-900"><%= stats.esperado %></div>
+              </div>
+              <div class="bg-white border rounded-lg px-4 py-2">
+                <div class="text-xs text-gray-500">OK</div>
+                <div class="text-lg font-bold text-green-600"><%= stats.completos %></div>
+              </div>
+              <div class="bg-white border rounded-lg px-4 py-2">
+                <div class="text-xs text-gray-500">Justificados</div>
+                <div class="text-lg font-bold text-yellow-600"><%= stats.justificados %></div>
+              </div>
+              <div class="bg-white border rounded-lg px-4 py-2">
+                <div class="text-xs text-gray-500">Pendentes</div>
+                <div class="text-lg font-bold text-red-600"><%= stats.pendentes %></div>
+              </div>
+              <div class="bg-white border rounded-lg px-4 py-2">
+                <div class="text-xs text-gray-500">Taxa</div>
+                <div class="text-lg font-bold text-indigo-600"><%= stats.taxaConclusao %>%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-sm">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span> Concluído
+            </span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200 text-sm">
+              <span class="w-2 h-2 rounded-full bg-yellow-500"></span> Justificado
+            </span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-sm">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span> Pendente
+            </span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 text-gray-700 border border-gray-200 text-sm">
+              <span class="w-2 h-2 rounded-full bg-gray-500"></span> N/A
+            </span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-sm">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span> Extra
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+
+          <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Motorista
+                    </th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status do Dia
+                    </th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <% (rows || []).forEach(r => {
+                    const kind = r.kind;
+                    const cls = kind === 'complete'
+                      ? 'bg-green-100 text-green-800 border-green-200'
+                      : (kind === 'justified'
+                        ? 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                        : (kind === 'extra'
+                          ? 'bg-blue-100 text-blue-800 border-blue-200'
+                          : (kind === 'na'
+                            ? 'bg-gray-100 text-gray-800 border-gray-200'
+                            : 'bg-red-100 text-red-800 border-red-200')));
+
+                    const label =
+                      kind === 'complete' ? 'OK' :
+                      kind === 'justified' ? 'JUST' :
+                      kind === 'extra' ? 'EXTRA' :
+                      kind === 'na' ? 'N/A' : 'PEND';
+
+                    const tip =
+                      kind === 'extra' ? 'Checklist feito fora do dia permitido' :
+                      kind === 'na' ? 'Sem permissão no DiaSemana' :
+                      kind === 'justified' ? (r.checklist?.justificativa || 'Justificado') :
+                      kind === 'complete' ? 'Concluído' : 'Pendente';
+                  %>
+                    <tr class="hover:bg-gray-50">
+                      <td class="px-6 py-4">
+                        <div class="text-sm font-semibold text-gray-900"><%= r.nomeCompleto %></div>
+                        <div class="text-xs text-gray-500"><%= r.email %> • <%= r.telefone %></div>
+                        <div class="text-xs text-gray-500"><%= r.filial %> • <%= r.cargo %></div>
+                      </td>
+
+                      <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold border <%= cls %>"
+                              title="<%= tip %>">
+                          <%= label %>
+                        </span>
+                      </td>
+
+                      <td class="px-6 py-4 text-center">
+                        <% if (r.checklist && r.checklist.id) { %>
+                          <a href="/detalhe/<%= r.checklist.id %>"
+                             class="inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition"
+                             title="Ver detalhe">
+                            <i class="fas fa-eye"></i>
+                          </a>
+                        <% } else { %>
+                          <span class="text-xs text-gray-400">—</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-3 border-t border-gray-200 text-sm text-gray-600">
+              Data: <span class="font-semibold"><%= dateBR %></span> • Taxa (OK+JUST / Esperado): <span class="font-semibold"><%= stats.taxaConclusao %>%</span>
+              • N/A: <%= stats.na %> • Extra: <%= stats.extra %>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>

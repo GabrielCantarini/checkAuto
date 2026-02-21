@@ -1,0 +1,905 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <%- include('partials/sidebar') %>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        <i class="fas fa-chart-line text-blue-600 mr-3"></i>
+                        Relatório Mensal
+                    </h1>
+                    <p class="text-sm text-gray-600 mt-1">Selecione o período e motorista para gerar o relatório de checklists</p>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100">
+                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                    <!-- Form Card -->
+                    <div class="bg-white shadow-lg rounded-lg">
+                        <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                            <h2 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-filter text-blue-600 mr-2"></i>
+                                Parâmetros do Relatório
+                            </h2>
+                            <p class="text-sm text-gray-600 mt-1">Configure os filtros para gerar seu relatório personalizado</p>
+                        </div>
+
+                        <form id="relatorioForm" class="p-6 space-y-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- Seleção de Data -->
+                                <div class="space-y-2">
+                                    <label for="mesAno" class="block text-sm font-medium text-gray-700">
+                                        <i class="fas fa-calendar-alt mr-2 text-blue-500"></i>
+                                        Período de Referência
+                                    </label>
+                                    <input type="month" id="mesAno" name="mesAno" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                    <div class="bg-blue-50 border border-blue-200 rounded-md p-3 mt-2">
+                                        <p class="text-xs text-blue-700 flex items-start">
+                                            <i class="fas fa-info-circle mr-2 mt-0.5 text-blue-500"></i>
+                                            <span>
+                                                <strong>Inclui checklists que:</strong><br>
+                                                • Começaram no mês selecionado (sexta/sábado)<br>
+                                                • Terminaram no mês selecionado (segunda-feira)<br>
+                                                • Cruzaram entre meses (início em um mês, fim no outro)
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Seleção de Motorista -->
+                                <div class="space-y-2">
+                                    <label class="block text-sm font-medium text-gray-700">
+                                        <i class="fas fa-user-friends mr-2 text-blue-500"></i>
+                                        Filtro por Motorista
+                                    </label>
+
+                                    <!-- Container com posição relativa para o dropdown -->
+                                    <div class="relative">
+                                        <!-- Campo de busca -->
+                                        <div class="relative">
+                                            <input id="campoBusca" type="text" 
+                                                placeholder="Digite o nome do motorista..."
+                                                autocomplete="off"
+                                                class="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fas fa-search text-gray-400"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- Campo hidden para armazenar o ID do motorista selecionado -->
+                                        <input type="hidden" id="motoristaId" name="motoristaId" value="todos">
+
+                                        <!-- Dropdown com resultados -->
+                                        <div id="listaResultados"
+                                            class="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-lg shadow-lg mt-1 hidden z-50 max-h-60 overflow-y-auto">
+                                        </div>
+                                    </div>
+
+                                    <!-- Indicador do motorista selecionado -->
+                                    <div id="motoristaSelecionado" class="mt-3">
+                                        <div class="flex items-center justify-between bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg px-4 py-3">
+                                            <div class="flex items-center">
+                                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                                    <i id="iconeMotorista" class="fas fa-users text-white text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <span class="text-sm font-medium text-blue-800" id="nomeMotorista">Todos os Motoristas</span>
+                                                    <p class="text-xs text-blue-600" id="descricaoMotorista">Incluindo todos os motoristas cadastrados</p>
+                                                </div>
+                                            </div>
+                                            <button type="button" onclick="limparSelecaoMotorista()" 
+                                                class="text-blue-600 hover:text-blue-800 transition-colors p-1">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Informações dos veículos do motorista -->
+                                    <div id="infoVeiculos" class="mt-3 hidden">
+                                        <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                                            <h4 class="text-sm font-medium text-green-800 mb-2 flex items-center">
+                                                <i class="fas fa-car mr-2"></i>
+                                                Veículos do Motorista
+                                            </h4>
+                                            <div id="listaVeiculos" class="space-y-1 text-xs text-green-700">
+                                                <!-- Veículos serão inseridos aqui -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Preço do Combustível -->
+                                <div class="space-y-2">
+                                    <label for="precoCombustivel" class="block text-sm font-medium text-gray-700">
+                                        <i class="fas fa-gas-pump mr-2 text-blue-500"></i>
+                                        Preço do Combustível (R\$ por Litro)
+                                    </label>
+                                    <input type="number" id="precoCombustivel" name="precoCombustivel" step="0.01" min="0.01" required placeholder="Ex: 5.50"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                    <p class="text-xs text-gray-600 mt-1">Informe o preço médio do combustível para o período selecionado.</p>
+                                </div>
+
+                                <!-- Tipo de Combustível -->
+                                <div class="space-y-2">
+                                    <label for="tipoCombustivel" class="block text-sm font-medium text-gray-700">
+                                        <i class="fas fa-oil-can mr-2 text-blue-500"></i>
+                                        Tipo de Combustível
+                                    </label>
+                                    <select id="tipoCombustivel" name="tipoCombustivel" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                                        <option value="" disabled selected>Selecione um tipo</option>
+                                        <option value="Gasolina Comum">Gasolina Comum</option>
+                                        <option value="Gasolina Aditivada">Gasolina Aditivada</option>
+                                        <option value="Etanol">Etanol</option>
+                                        <option value="Diesel">Diesel</option>
+                                        <option value="Diesel S10">Diesel S10</option>
+                                        <option value="GNV">Gás Natural Veicular (GNV)</option>
+                                        <option value="Flex">Flex (Gasolina/Etanol)</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                    <p class="text-xs text-gray-600 mt-1">Selecione o tipo de combustível principal utilizado no período.</p>
+                                </div>
+                            </div>
+
+                            <!-- Resumo das médias que serão usadas -->
+                            <div id="resumoMedias" class="border-t border-gray-200 pt-6 hidden">
+                                <h3 class="text-md font-medium text-gray-800 mb-4 flex items-center">
+                                    <i class="fas fa-calculator mr-2 text-blue-500"></i>
+                                    Médias de Consumo que Serão Utilizadas
+                                </h3>
+                                <div id="listaMedias" class="bg-gray-50 rounded-lg p-4">
+                                    <!-- Médias serão inseridas aqui -->
+                                </div>
+                            </div>
+
+                            <!-- Opções Avançadas -->
+                            <div class="border-t border-gray-200 pt-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-md font-medium text-gray-800 flex items-center">
+                                        <i class="fas fa-cog mr-2 text-blue-500"></i>
+                                        Opções Avançadas
+                                    </h3>
+                                    <button type="button" onclick="toggleOpcoes()" id="btnToggle"
+                                        class="text-sm text-blue-600 hover:text-blue-800 transition-colors">
+                                        <i class="fas fa-chevron-down mr-1"></i>
+                                        Mostrar opções
+                                    </button>
+                                </div>
+                                
+                                <div id="opcoesAvancadas" class="hidden space-y-4">
+                                    <!-- Filtro por Status -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-filter mr-2 text-gray-500"></i>
+                                                Incluir no Relatório
+                                            </label>
+                                            <div class="space-y-2">
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="incluirCompletos" value="true" checked
+                                                        class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                                                    <span class="ml-2 text-sm text-gray-700">
+                                                        <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                                        Checklists Completos
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="incluirParciais" value="true" checked
+                                                        class="h-4 w-4 text-yellow-600 focus:ring-yellow-500 border-gray-300 rounded">
+                                                    <span class="ml-2 text-sm text-gray-700">
+                                                        <i class="fas fa-clock text-yellow-500 mr-1"></i>
+                                                        Checklists Parciais
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" name="incluirIncompletos" value="true" checked
+                                                        class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded">
+                                                    <span class="ml-2 text-sm text-gray-700">
+                                                        <i class="fas fa-exclamation-circle text-red-500 mr-1"></i>
+                                                        Checklists Incompletos
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                                <i class="fas fa-sort mr-2 text-gray-500"></i>
+                                                Ordenação
+                                            </label>
+                                            <select name="ordenacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                                <option value="data_asc">Data (Mais antigo primeiro)</option>
+                                                <option value="data_desc">Data (Mais recente primeiro)</option>
+                                                <option value="motorista_asc">Motorista (A-Z)</option>
+                                                <option value="motorista_desc">Motorista (Z-A)</option>
+                                                <option value="custo_desc">Maior custo calculado primeiro</option>
+                                                <option value="km_desc">Maior KM rodado primeiro</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Formato do Relatório -->
+                            <div class="border-t border-gray-200 pt-6">
+                                <h3 class="text-md font-medium text-gray-800 mb-4 flex items-center">
+                                    <i class="fas fa-file-export mr-2 text-blue-500"></i>
+                                    Formato de Saída
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <label class="flex items-center space-x-3 cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 group">
+                                        <input type="radio" name="formato" value="visualizar" checked
+                                            class="h-4 w-4 text-blue-600 focus:ring-blue-500">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 transition-colors">
+                                                <i class="fas fa-eye text-blue-600"></i>
+                                            </div>
+                                            <div>
+                                                <span class="text-sm font-medium text-gray-700">Visualizar</span>
+                                                <p class="text-xs text-gray-500">Ver na tela (recomendado)</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 transition-all duration-200 group">
+                                        <input type="radio" name="formato" value="pdf"
+                                            class="h-4 w-4 text-red-600 focus:ring-red-500">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-red-200 transition-colors">
+                                                <i class="fas fa-file-pdf text-red-600"></i>
+                                            </div>
+                                            <div>
+                                                <span class="text-sm font-medium text-gray-700">PDF</span>
+                                                <p class="text-xs text-gray-500">Documento para impressão</p>
+                                            </div>
+                                        </div>
+                                                                            </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition-all duration-200 group">
+                                        <input type="radio" name="formato" value="excel"
+                                            class="h-4 w-4 text-green-600 focus:ring-green-500">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-green-200 transition-colors">
+                                                <i class="fas fa-file-excel text-green-600"></i>
+                                            </div>
+                                            <div>
+                                                <span class="text-sm font-medium text-gray-700">Excel</span>
+                                                <p class="text-xs text-gray-500">Planilha para análise</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="border-t border-gray-200 pt-6 flex flex-col sm:flex-row gap-3 sm:justify-end">
+                                <button type="button" onclick="limparFormulario()"
+                                    class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all duration-200 flex items-center justify-center">
+                                    <i class="fas fa-eraser mr-2"></i>
+                                    Limpar Filtros
+                                </button>
+                                <button type="submit" id="btnGerar"
+                                    class="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center font-medium">
+                                    <i class="fas fa-chart-bar mr-2"></i>
+                                    Gerar Relatório
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Preview/Status Card -->
+                    <div id="statusCard" class="mt-6 bg-white shadow-lg rounded-lg hidden">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-cogs text-blue-600 mr-2"></i>
+                                Status do Relatório
+                            </h3>
+                        </div>
+                        <div class="p-6">
+                            <div id="statusContent" class="text-center">
+                                <!-- Conteúdo será inserido via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informações do Sistema -->
+                    <div class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                            Como Funciona o Relatório
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+                            <div>
+                                <h4 class="font-medium mb-2">📊 Cálculo Automático de Consumo:</h4>
+                                <ul class="space-y-1 text-xs">
+                                    <li>• <strong>Média Automática:</strong> Sistema busca a autonomia cadastrada para cada veículo</li>
+                                    <li>• <strong>Fallback Inteligente:</strong> Se não houver autonomia, usa média padrão por tipo</li>
+                                    <li>• <strong>Por Tipo de Combustível:</strong> Prioriza a autonomia do tipo selecionado</li>
+                                    <li>• <strong>Cálculo Preciso:</strong> KM rodados ÷ Autonomia = Litros esperados</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-2">🗓️ Lógica de Período:</h4>
+                                <ul class="space-y-1 text-xs">
+                                    <li>• <strong>Início no Mês:</strong> Checklists que começaram (sexta/sábado) no mês selecionado</li>
+                                    <li>• <strong>Fim no Mês:</strong> Checklists que terminaram (segunda) no mês selecionado</li>
+                                    <li>• <strong>Cruzam Meses:</strong> Começaram antes mas terminaram no mês, ou vice-versa</li>
+                                    <li>• <strong>Exemplo:</strong> Sexta 31/Jan → Segunda 03/Fev (aparece nos dois meses)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Definir data padrão como mês atual
+        document.addEventListener('DOMContentLoaded', function () {
+            const hoje = new Date();
+            const mesAtual = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
+            document.getElementById('mesAno').value = mesAtual;
+        });
+
+        // Função para buscar informações dos veículos do motorista
+        async function buscarVeiculosMotorista(motoristaId) {
+            try {
+                console.log(`🚗 Buscando veículos do motorista ID: ${motoristaId}`);
+                
+                const response = await fetch(`/api/motorista/${motoristaId}/veiculos`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const veiculos = await response.json();
+                console.log(`✅ Encontrados ${veiculos.length} veículos`);
+                
+                const infoVeiculos = document.getElementById('infoVeiculos');
+                const listaVeiculos = document.getElementById('listaVeiculos');
+                const resumoMedias = document.getElementById('resumoMedias');
+                
+                if (veiculos && veiculos.length > 0) {
+                    // Mostrar informações dos veículos
+                    listaVeiculos.innerHTML = veiculos.map(veiculo => {
+                        const autonomias = [];
+                        if (veiculo.autonomiaGasolina) autonomias.push(`Gasolina: ${veiculo.autonomiaGasolina} Km/L`);
+                        if (veiculo.autonomiaEtanol) autonomias.push(`Etanol: ${veiculo.autonomiaEtanol} Km/L`);
+                        if (veiculo.autonomiaDiesel) autonomias.push(`Diesel: ${veiculo.autonomiaDiesel} Km/L`);
+                        if (veiculo.autonomiaGas) autonomias.push(`GNV: ${veiculo.autonomiaGas} Km/m³`);
+                        
+                        return `
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">${veiculo.marcaModelo || 'Modelo não informado'} (${veiculo.numeroPlaca})</span>
+                                <span class="text-xs">${autonomias.length > 0 ? autonomias.join(', ') : 'Sem autonomia cadastrada'}</span>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    // Mostrar resumo das médias que serão usadas
+                    atualizarResumoMedias(veiculos);
+                    
+                    infoVeiculos.classList.remove('hidden');
+                    resumoMedias.classList.remove('hidden');
+                } else {
+                    infoVeiculos.classList.add('hidden');
+                    resumoMedias.classList.add('hidden');
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao buscar veículos:', error);
+                document.getElementById('infoVeiculos').classList.add('hidden');
+                document.getElementById('resumoMedias').classList.add('hidden');
+            }
+        }
+
+        // Função para atualizar resumo de médias
+        function atualizarResumoMedias(veiculos) {
+            const listaMedias = document.getElementById('listaMedias');
+            const tipoCombustivel = document.getElementById('tipoCombustivel').value || 'Gasolina Comum';
+            
+            listaMedias.innerHTML = veiculos.map(veiculo => {
+                let mediaUsada = 10.0; // Padrão
+                
+                // Buscar autonomia baseada no tipo de combustível atualizado
+                switch(tipoCombustivel.toLowerCase()) {
+                    case 'gasolina comum':
+                    case 'gasolina aditivada':
+                        mediaUsada = veiculo.autonomiaGasolina || 10.0;
+                        break;
+                    case 'etanol':
+                        mediaUsada = veiculo.autonomiaEtanol || 8.0;
+                        break;
+                    case 'diesel':
+                    case 'diesel s10':
+                        mediaUsada = veiculo.autonomiaDiesel || 12.0;
+                        break;
+                    case 'gnv':
+                        mediaUsada = veiculo.autonomiaGas || 14.0;
+                        break;
+                    case 'flex':
+                        mediaUsada = veiculo.autonomiaGasolina || veiculo.autonomiaEtanol || 9.0;
+                        break;
+                    default:
+                        mediaUsada = veiculo.autonomiaGasolina || veiculo.autonomiaEtanol || veiculo.autonomiaDiesel || veiculo.autonomiaGas || 10.0;
+                }
+                
+                return `
+                    <div class="flex justify-between items-center p-2 bg-white rounded border">
+                        <span class="font-medium text-sm">${veiculo.marcaModelo || 'Modelo não informado'} (${veiculo.numeroPlaca})</span>
+                        <span class="text-sm ${mediaUsada === 10.0 ? 'text-orange-600' : 'text-green-600'}">
+                            ${mediaUsada.toFixed(1)} Km/L ${mediaUsada === 10.0 ? '(padrão)' : '(cadastrado)'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Atualizar resumo de médias quando tipo de combustível muda
+        document.getElementById('tipoCombustivel').addEventListener('change', function() {
+            const motoristaId = document.getElementById('motoristaId').value;
+            if (motoristaId && motoristaId !== 'todos') {
+                buscarVeiculosMotorista(motoristaId);
+            }
+        });
+
+        // Função para toggle das opções avançadas
+        function toggleOpcoes() {
+            const opcoes = document.getElementById('opcoesAvancadas');
+            const btn = document.getElementById('btnToggle');
+            
+            if (opcoes.classList.contains('hidden')) {
+                opcoes.classList.remove('hidden');
+                btn.innerHTML = '<i class="fas fa-chevron-up mr-1"></i>Ocultar opções';
+            } else {
+                opcoes.classList.add('hidden');
+                btn.innerHTML = '<i class="fas fa-chevron-down mr-1"></i>Mostrar opções';
+            }
+        }
+
+        // Função para limpar seleção do motorista
+        function limparSelecaoMotorista() {
+            document.getElementById('campoBusca').value = '';
+            document.getElementById('motoristaId').value = 'todos';
+            document.getElementById('nomeMotorista').textContent = 'Todos os Motoristas';
+            document.getElementById('descricaoMotorista').textContent = 'Incluindo todos os motoristas cadastrados';
+            document.getElementById('listaResultados').classList.add('hidden');
+            document.getElementById('infoVeiculos').classList.add('hidden');
+            document.getElementById('resumoMedias').classList.add('hidden');
+            
+            const icone = document.getElementById('iconeMotorista');
+            icone.className = 'fas fa-users text-white text-sm';
+        }
+
+        // Função para limpar formulário
+        function limparFormulario() {
+            document.getElementById('relatorioForm').reset();
+            document.getElementById('statusCard').classList.add('hidden');
+            limparSelecaoMotorista();
+
+            // Redefinir data padrão
+            const hoje = new Date();
+            const mesAtual = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
+            document.getElementById('mesAno').value = mesAtual;
+
+            // Resetar campos
+            document.getElementById('precoCombustivel').value = '';
+            document.getElementById('tipoCombustivel').value = '';
+
+            // Reselecionar checkboxes padrão
+            document.querySelector('input[name="incluirCompletos"]').checked = true;
+            document.querySelector('input[name="incluirParciais"]').checked = true;
+            document.querySelector('input[name="incluirIncompletos"]').checked = true;
+            
+            // Formato padrão
+            document.querySelector('input[value="visualizar"]').checked = true;
+        }
+
+        // Função para processar o formulário
+        document.getElementById('relatorioForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const dados = Object.fromEntries(formData.entries());
+
+            // Validações
+            if (!dados.mesAno) {
+                mostrarAlerta('Por favor, selecione o mês e ano para o relatório.', 'warning');
+                return;
+            }
+            
+            if (!dados.precoCombustivel || isNaN(parseFloat(dados.precoCombustivel)) || parseFloat(dados.precoCombustivel) <= 0) {
+                mostrarAlerta('Por favor, informe um preço válido para o combustível (R$/Litro, número positivo).', 'warning');
+                return;
+            }
+            
+            if (!dados.tipoCombustivel) {
+                mostrarAlerta('Por favor, selecione o tipo de combustível.', 'warning');
+                return;
+            }
+
+            if (!dados.incluirCompletos && !dados.incluirParciais && !dados.incluirIncompletos) {
+                mostrarAlerta('Selecione pelo menos um tipo de checklist para incluir no relatório.', 'warning');
+                return;
+            }
+
+            // Mostrar status e gerar relatório
+            mostrarStatus(dados);
+            gerarRelatorio(dados);
+        });
+
+        function mostrarAlerta(mensagem, tipo = 'info') {
+            const alerta = document.createElement('div');
+            alerta.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg ${
+                tipo === 'warning' ? 'bg-yellow-100 border border-yellow-400 text-yellow-800' :
+                tipo === 'error' ? 'bg-red-100 border border-red-400 text-red-800' :
+                'bg-blue-100 border border-blue-400 text-blue-800'
+            }`;
+            alerta.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${
+                        tipo === 'warning' ? 'fa-exclamation-triangle' :
+                        tipo === 'error' ? 'fa-times-circle' :
+                        'fa-info-circle'
+                    } mr-2"></i>
+                    ${mensagem}
+                </div>
+            `;
+            
+            document.body.appendChild(alerta);
+            
+            setTimeout(() => {
+                alerta.remove();
+            }, 5000);
+        }
+
+        function mostrarStatus(dados) {
+            const statusCard = document.getElementById('statusCard');
+            const statusContent = document.getElementById('statusContent');
+
+            const mesAno = new Date(dados.mesAno + '-01');
+            const mesNome = mesAno.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            const nomeMotorista = document.getElementById('nomeMotorista').textContent;
+
+            let iconeFormato = '';
+            let descricaoFormato = '';
+
+            switch (dados.formato) {
+                case 'pdf':
+                    iconeFormato = 'fas fa-file-pdf';
+                    descricaoFormato = 'PDF';
+                    break;
+                case 'excel':
+                    iconeFormato = 'fas fa-file-excel';
+                    descricaoFormato = 'Excel';
+                    break;
+                case 'visualizar':
+                    iconeFormato = 'fas fa-eye';
+                    descricaoFormato = 'Visualização HTML';
+                    break;
+            }
+
+            const tiposIncluidos = [];
+            if (dados.incluirCompletos) tiposIncluidos.push('Completos');
+            if (dados.incluirParciais) tiposIncluidos.push('Parciais');
+            if (dados.incluirIncompletos) tiposIncluidos.push('Incompletos');
+
+            statusContent.innerHTML = `
+                <div class="flex items-center justify-center mb-4">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                </div>
+                <h4 class="text-lg font-medium text-gray-800 mb-4">Processando Relatório...</h4>
+                <div class="text-sm text-gray-600 space-y-2 max-w-md mx-auto">
+                    <div class="flex justify-between">
+                        <span class="font-medium">Período:</span>
+                        <span>${mesNome}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium">Motorista:</span>
+                        <span>${nomeMotorista}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium">Preço Combustível:</span>
+                        <span>R$ ${parseFloat(dados.precoCombustivel).toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium">Tipo Combustível:</span>
+                        <span>${dados.tipoCombustivel}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium">Incluindo:</span>
+                        <span>${tiposIncluidos.join(', ')}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium">Formato:</span>
+                        <span class="flex items-center">
+                            <i class="${iconeFormato} mr-1"></i>
+                            ${descricaoFormato}
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            statusCard.classList.remove('hidden');
+            statusCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function gerarRelatorio(dados) {
+            const statusContent = document.getElementById('statusContent');
+            const btnGerar = document.getElementById('btnGerar');
+            
+            try {
+                btnGerar.disabled = true;
+                btnGerar.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processando...';
+
+                const response = await fetch('/gerar-relatorio', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao gerar relatório');
+                }
+
+                if (dados.formato === 'visualizar') {
+                    const htmlContent = await response.text();
+                    
+                    const newWindow = window.open('', '_blank');
+                    if (newWindow) {
+                        newWindow.document.write(htmlContent);
+                        newWindow.document.close();
+                    } else {
+                        const blob = new Blob([htmlContent], { type: 'text/html' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `relatorio-${dados.mesAno}.html`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        mostrarAlerta('O navegador bloqueou a abertura da nova janela. O relatório foi baixado como HTML.', 'info');
+                    }
+                    
+                    statusContent.innerHTML = `
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-lg font-medium text-green-800 mb-2">Relatório Gerado!</h4>
+                        <p class="text-sm text-gray-600">O relatório foi aberto em uma nova aba do navegador.</p>
+                        <button onclick="document.getElementById('statusCard').classList.add('hidden')" 
+                            class="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-check mr-2"></i>OK
+                        </button>
+                    `;
+                } else {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    
+                    const extensao = dados.formato === 'pdf' ? 'pdf' : 'xlsx';
+                    a.download = `relatorio-checklists-${dados.mesAno}.${extensao}`;
+                    
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+
+                    statusContent.innerHTML = `
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-download text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-lg font-medium text-green-800 mb-2">Download Concluído!</h4>
+                        <p class="text-sm text-gray-600">O arquivo foi baixado para seu computador.</p>
+                        <button onclick="document.getElementById('statusCard').classList.add('hidden')" 
+                            class="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-check mr-2"></i>OK
+                        </button>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                statusContent.innerHTML = `
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="h-12 w-12 bg-red-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-times text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-lg font-medium text-red-800 mb-2">Erro ao Gerar Relatório</h4>
+                    <p class="text-sm text-gray-600 mb-4">${error.message}</p>
+                    <button onclick="document.getElementById('statusCard').classList.add('hidden')" 
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-times mr-2"></i>Fechar
+                    </button>
+                `;
+            } finally {
+                btnGerar.disabled = false;
+                btnGerar.innerHTML = '<i class="fas fa-chart-bar mr-2"></i>Gerar Relatório';
+            }
+        }
+
+        // BUSCA DE MOTORISTAS COM API REST
+        const campo = document.getElementById('campoBusca');
+        const lista = document.getElementById('listaResultados');
+        const motoristaId = document.getElementById('motoristaId');
+        const nomeMotorista = document.getElementById('nomeMotorista');
+        const descricaoMotorista = document.getElementById('descricaoMotorista');
+        const iconeMotorista = document.getElementById('iconeMotorista');
+
+        let timeoutId;
+
+        campo.addEventListener('input', () => {
+            const texto = campo.value.trim();
+            
+            clearTimeout(timeoutId);
+            
+            if (!texto) {
+                lista.classList.add("hidden");
+                motoristaId.value = 'todos';
+                nomeMotorista.textContent = 'Todos os Motoristas';
+                descricaoMotorista.textContent = 'Incluindo todos os motoristas cadastrados';
+                iconeMotorista.className = 'fas fa-users text-white text-sm';
+                document.getElementById('infoVeiculos').classList.add('hidden');
+                document.getElementById('resumoMedias').classList.add('hidden');
+                return;
+            }
+
+            timeoutId = setTimeout(async () => {
+                try {
+                    console.log('🔍 Iniciando busca por:', texto);
+                    
+                    lista.innerHTML = `
+                        <div class="px-4 py-3 text-center text-blue-500">
+                            <i class="fas fa-spinner fa-spin mr-2"></i>
+                            Buscando motoristas...
+                        </div>
+                    `;
+                    lista.classList.remove("hidden");
+                    
+                    const url = `/api/motoristas/search?q=${encodeURIComponent(texto)}`;
+                    console.log('🌐 URL da requisição:', url);
+                    
+                    const response = await fetch(url);
+                    console.log('📡 Status da resposta:', response.status, response.statusText);
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('❌ Erro HTTP:', response.status, errorText);
+                        throw new Error(`HTTP ${response.status}: ${errorText}`);
+                    }
+                    
+                    const dados = await response.json();
+                    console.log('✅ Dados recebidos:', dados);
+                    
+                    exibirResultados(dados);
+                    
+                } catch (error) {
+                    console.error('❌ Erro na busca:', error);
+                    lista.innerHTML = `
+                        <div class="px-4 py-3 text-center text-red-500">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <div class="font-medium">Erro ao buscar motoristas</div>
+                            <div class="text-xs mt-1">${error.message}</div>
+                        </div>
+                    `;
+                    lista.classList.remove("hidden");
+                }
+            }, 300);
+        });
+
+        function exibirResultados(dados) {
+            console.log('📋 Exibindo resultados:', dados.length, 'motoristas');
+            
+            lista.innerHTML = "";
+
+            if (!dados || dados.length === 0) {
+                lista.innerHTML = `
+                    <div class="px-4 py-3 text-center text-gray-500">
+                        <i class="fas fa-search mr-2"></i>
+                        Nenhum motorista encontrado
+                    </div>
+                `;
+                lista.classList.remove("hidden");
+                return;
+            }
+
+            // Opção "Todos os Motoristas"
+            if (campo.value.trim()) {
+                const divTodos = document.createElement("div");
+                divTodos.className = "px-4 py-3 hover:bg-blue-50 cursor-pointer border-b border-gray-200";
+                divTodos.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-users text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-blue-800">Todos os Motoristas</div>
+                            <div class="text-xs text-blue-600">Incluir todos no relatório</div>
+                        </div>
+                    </div>
+                `;
+
+                divTodos.addEventListener("click", () => {
+                    console.log('👥 Selecionado: Todos os motoristas');
+                    campo.value = "";
+                    motoristaId.value = "todos";
+                    nomeMotorista.textContent = "Todos os Motoristas";
+                    descricaoMotorista.textContent = 'Incluindo todos os motoristas cadastrados';
+                    iconeMotorista.className = 'fas fa-users text-white text-sm';
+                    lista.classList.add("hidden");
+                    document.getElementById('infoVeiculos').classList.add('hidden');
+                    document.getElementById('resumoMedias').classList.add('hidden');
+                });
+
+                lista.appendChild(divTodos);
+            }
+
+            // Motoristas individuais
+            dados.forEach(item => {
+                console.log('👤 Adicionando motorista:', item.nomeCompleto, '(ID:', item.id, ')');
+                
+                const div = document.createElement("div");
+                div.className = "px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-200";
+                div.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-800">${item.nomeCompleto}</div>
+                            <div class="text-xs text-gray-500">CPF: ${item.CPF || 'Não informado'} | Filial: ${item.filial || 'N/A'}</div>
+                        </div>
+                    </div>
+                `;
+
+                div.addEventListener("click", () => {
+                    console.log('👤 Motorista selecionado:', item.nomeCompleto, '(ID:', item.id, ')');
+                    
+                    campo.value = item.nomeCompleto;
+                    motoristaId.value = item.id;
+                    nomeMotorista.textContent = item.nomeCompleto;
+                    descricaoMotorista.textContent = 'Motorista selecionado individualmente';
+                    iconeMotorista.className = 'fas fa-user text-white text-sm';
+                    lista.classList.add("hidden");
+                    
+                    buscarVeiculosMotorista(item.id);
+                });
+
+                lista.appendChild(div);
+            });
+
+            lista.classList.remove("hidden");
+        }
+
+        // Eventos de interface
+        document.addEventListener('click', (e) => {
+            if (!campo.contains(e.target) && !lista.contains(e.target)) {
+                lista.classList.add("hidden");
+            }
+        });
+
+        campo.addEventListener('focus', () => {
+            if (lista.children.length > 0 && campo.value.trim()) {
+                lista.classList.remove("hidden");
+            }
+        });
+    </script>
+</body>
+</html>

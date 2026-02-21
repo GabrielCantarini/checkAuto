@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <title>Checklist - Abastecimento</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a202c">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_red.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overscroll-behavior: none;
+    }
+
+    .app-container { max-width: 480px; margin: 0 auto; width: 100%; }
+
+    .app-header {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 12px; }
+    .header-btn:active { transform: scale(0.95); background: rgba(148, 163, 184, 0.1); }
+
+    .glass-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .step-indicator {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+
+    .modern-input {
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: #f1f5f9;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+    }
+    .modern-input::placeholder { color: #64748b; }
+    .modern-input:focus {
+      outline: none;
+      border-color: #ef4444;
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .modern-input:read-only {
+      background: rgba(51, 65, 85, 0.4);
+      cursor: not-allowed;
+      border-color: rgba(148, 163, 184, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border: none;
+      border-radius: 16px;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4), 0 0 0 0 rgba(239, 68, 68, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn-primary:active::before { width: 300px; height: 300px; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary { background: rgba(71, 85, 105, 0.6); border: 2px solid rgba(148, 163, 184, 0.2); }
+
+    .mode-toggle {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 16px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .mode-toggle button {
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #94a3b8;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .mode-toggle button.active {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3), 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+
+    .selection-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .selection-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      transform: scaleX(0);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .selection-card:active { transform: scale(0.98); }
+    .selection-card.selected {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.1) 100%);
+      border-color: #ef4444;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.2), 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    .selection-card.selected::before { transform: scaleX(1); }
+
+    .camera-container {
+      height: 280px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 3px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      position: relative;
+    }
+    .camera-container:active { transform: scale(0.98); }
+    .camera-container.has-photo {
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.05);
+    }
+    .delete-photo-btn {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 48px; height: 48px;
+      background: rgba(239, 68, 68, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+      z-index: 10;
+    }
+    .delete-photo-btn:active { transform: scale(0.9); }
+
+    .custom-checkbox {
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .custom-checkbox.checked {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.1) 100%);
+      border-color: #10b981;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2), 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .modern-alert { border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(10px); }
+    .alert-success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .toast {
+      background: rgba(15, 23, 42, 0.98);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .flatpickr-day.status-complete {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: white !important;
+      font-weight: 600;
+      position: relative;
+    }
+    .flatpickr-day.status-justified {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      color: white !important;
+      font-weight: 600;
+      position: relative;
+    }
+    .flatpickr-day.status-pending {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+      color: white !important;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .calendar-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+    .legend-color.complete { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .legend-color.justified { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .legend-color.pending { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    .vehicle-grid { display: flex; grid-template-columns: 1fr; gap: 12px; }
+    .fuel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .justification-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    @media (min-width: 768px) {
+      .vehicle-grid { grid-template-columns: repeat(2, 1fr); }
+      .fuel-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[99999] space-y-3 max-w-sm pointer-events-none"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="flex items-center justify-between p-4">
+        <a href="/painelMotorista" class="header-btn flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span class="font-medium">Voltar</span>
+        </a>
+        <a href="/logout" class="header-btn flex items-center gap-2 px-3 py-2 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span class="font-medium">Sair</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 py-6 pb-20">
+      <!-- Title -->
+      <div class="text-center mb-8 animate-slide-up">
+        <h1 class="text-3xl font-bold text-white mb-2">Checklist de Abastecimento</h1>
+        <p class="text-slate-400">Registro</p>
+      </div>
+
+      <form action="/criarChecklist" method="POST" enctype="multipart/form-data" class="space-y-6" id="checklist-form">
+        <!-- Inputs Hidden -->
+        <input type="file" name="imagem" id="picture__input" accept="image/*" capture="environment" class="hidden">
+        <input type="hidden" name="tipoCombustivel" id="fuel-hidden">
+        <input type="hidden" name="veiculo" id="vehicle-hidden" required>
+        <input type="hidden" name="motivoSemChecklist" id="justification-hidden">
+        <input type="hidden" name="kmAnterior" id="km-anterior-hidden">
+        <input type="hidden" name="kmAtual" id="km-atual-hidden">
+
+        <!-- Data ISO real enviada pro backend (sempre hoje, sem validar dia aqui) -->
+        <input type="hidden" name="dataAbastecimento" id="data-hidden" />
+
+        <!-- Seletor de Modo -->
+        <div class="glass-card p-6 animate-slide-up" id="step-mode">
+          <div class="mode-toggle">
+            <button type="button" id="mode-checklist" class="active" onclick="setMode('checklist')">
+              📋 Fazer Checklist
+            </button>
+            <button type="button" id="mode-justification" onclick="setMode('justification')">
+              📝 Justificar Ausência
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: Veículo -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-vehicle" style="animation-delay: 0.1s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">1</div>
+            <h2 class="text-xl font-semibold text-white">Selecione o Veículo</h2>
+          </div>
+
+          <div class="flex items-start gap-3 mb-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+            <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-blue-300">
+              Caso o veículo não possua card cadastrado, será necessário realizar o cadastro e vinculá-lo ao usuário.
+            </p>
+          </div>
+
+          <div class="vehicle-grid">
+            <% (veiculos || []).forEach((veiculo)=> { %>
+              <div class="selection-card"
+                data-plate="<%= veiculo.numeroPlaca %>"
+                data-id="<%= veiculo.id %>"
+                data-km-anterior="<%= veiculo.kmAnteriorVeiculo %>"
+                data-combustivel="<%= veiculo.tipoCombustivel || '' %>"
+                data-autonomia-gasolina="<%= veiculo.autonomiaGasolina || '' %>"
+                data-autonomia-etanol="<%= veiculo.autonomiaEtanol || '' %>"
+                data-autonomia-diesel="<%= veiculo.autonomiaDiesel || '' %>"
+                data-autonomia-gas="<%= veiculo.autonomiaGas || '' %>"
+                onclick="selectVehicle(this)">
+                <div class="flex items-center gap-4">
+                  <div class="text-4xl">🚗</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="font-semibold text-white truncate"><%= veiculo.marcaModelo %></div>
+                    <div class="text-sm text-slate-400 font-mono"><%= veiculo.numeroPlaca %></div>
+                    <% if (veiculo.tipoCombustivel) { %>
+                      <div class="text-xs text-slate-500 mt-1"><%= veiculo.tipoCombustivel %></div>
+                    <% } %>
+                  </div>
+                  <svg class="w-6 h-6 text-green-400 flex-shrink-0 opacity-0 transition-opacity" fill="currentColor"
+                    viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Step 2: Pergunta de uso (Estrada/Cidade) -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-usage" style="animation-delay: 0.15s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">2</div>
+            <h2 class="text-xl font-semibold text-white">Tipo de uso</h2>
+          </div>
+
+          <div class="flex items-start gap-3 mb-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+            <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-blue-300">
+              Isso vai servir para calcular/registrar autonomia por <b>estrada</b> ou <b>cidade</b> (você vai ajustar no cadastro do veículo).
+            </p>
+          </div>
+
+          <input type="hidden" name="tipoUso" id="usage-hidden">
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="selection-card" data-usage="cidade" onclick="selectUsage('cidade', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🏙️</div>
+                <div class="text-sm font-medium">Cidade</div>
+              </div>
+            </div>
+            <div class="selection-card" data-usage="estrada" onclick="selectUsage('estrada', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🛣️</div>
+                <div class="text-sm font-medium">Estrada</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção de Justificativa -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-justification" style="animation-delay: 0.2s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">3</div>
+            <h2 class="text-xl font-semibold text-white">Motivo da Ausência</h2>
+          </div>
+
+          <div class="justification-grid">
+            <div class="selection-card" onclick="selectJustification('Estava de férias', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🏖️</div>
+                <div class="text-sm font-medium">Férias</div>
+              </div>
+            </div>
+            <div class="selection-card" onclick="selectJustification('Veículo em manutenção', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🔧</div>
+                <div class="text-sm font-medium">Manutenção</div>
+              </div>
+            </div>
+            <div class="selection-card" onclick="selectJustification('Não utilizou o veículo', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🚫</div>
+                <div class="text-sm font-medium">Não utilizou</div>
+              </div>
+            </div>
+            <div class="selection-card" onclick="selectJustification('Licença médica', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🏥</div>
+                <div class="text-sm font-medium">Licença médica</div>
+              </div>
+            </div>
+            <div class="selection-card" onclick="selectJustification('Falta justificada', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">📋</div>
+                <div class="text-sm font-medium">Falta justificada</div>
+              </div>
+            </div>
+            <div class="selection-card" data-reason="outros" onclick="selectJustification('Outros motivos', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">❓</div>
+                <div class="text-sm font-medium">Outros</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="other-reason-field" class="hidden mt-4">
+            <label class="block text-slate-300 font-medium mb-2">Especifique o motivo:</label>
+            <textarea id="other-reason-text" class="modern-input" rows="3"
+              placeholder="Descreva o motivo da ausência..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 3: KM -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-km" style="animation-delay: 0.2s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">3</div>
+            <h2 class="text-xl font-semibold text-white">Quilometragem</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-slate-300 font-medium mb-2 text-sm">KM Anterior</label>
+              <input type="text" id="km-anterior-display" class="modern-input" readonly placeholder="Automático">
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-2 text-sm">KM Atual</label>
+              <input type="text" name="km" id="km-atual-input" class="modern-input" placeholder="Digite o KM atual">
+            </div>
+          </div>
+
+          <div id="km-alert" class="hidden modern-alert mt-4"></div>
+        </div>
+
+        <!-- Step 4: Combustível -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-fuel" style="animation-delay: 0.3s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">4</div>
+            <h2 class="text-xl font-semibold text-white">Combustível</h2>
+          </div>
+
+          <div id="fuel-vehicle-info" class="hidden mb-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+            <p class="text-sm text-blue-300" id="fuel-vehicle-text"></p>
+          </div>
+
+          <div class="fuel-grid">
+            <div class="selection-card" data-fuel="etanol" onclick="selectFuel('etanol', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🌱</div>
+                <div class="text-sm font-medium">Etanol</div>
+              </div>
+            </div>
+            <div class="selection-card" data-fuel="gasolina" onclick="selectFuel('gasolina', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">⛽</div>
+                <div class="text-sm font-medium">Gasolina</div>
+              </div>
+            </div>
+            <div class="selection-card" data-fuel="diesel" onclick="selectFuel('diesel', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🚛</div>
+                <div class="text-sm font-medium">Diesel</div>
+              </div>
+            </div>
+            <div class="selection-card" data-fuel="gas" onclick="selectFuel('gas', this)">
+              <div class="text-center">
+                <div class="text-3xl mb-2">🔥</div>
+                <div class="text-sm font-medium">Gás</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Foto -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-photo" style="animation-delay: 0.4s">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="step-indicator">5</div>
+            <h2 class="text-xl font-semibold text-white">Foto do Painel</h2>
+          </div>
+
+          <label for="picture__input" class="camera-container block" id="camera-container">
+            <div class="flex flex-col items-center justify-center h-full" id="camera-placeholder">
+              <div class="text-center">
+                <p class="font-semibold text-white mb-1">Tirar Foto</p>
+                <p class="text-sm text-slate-400">Foto clara do painel</p>
+              </div>
+            </div>
+            <img id="photo-preview" class="hidden w-full h-full object-cover">
+            <button type="button" class="delete-photo-btn hidden" id="delete-photo-btn" onclick="deletePhoto(event)">✕</button>
+          </label>
+        </div>
+
+        <!-- Step 6: Calendário (VISUALIZAÇÃO) -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-calendar" style="animation-delay: 0.5s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">6</div>
+            <h2 class="text-xl font-semibold text-white">Calendário</h2>
+          </div>
+
+          <div class="flex items-start gap-3 mb-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+            <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-blue-300">
+              Este calendário é apenas para visualização do status. A data enviada será automaticamente a data de hoje.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-medium mb-2 text-sm">Visualização</label>
+            <input id="datepicker" type="text" class="modern-input" readonly>
+          </div>
+
+          <div class="calendar-legend">
+            <div class="legend-item">
+              <div class="legend-color complete"></div><span class="text-slate-300">Completo</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color justified"></div><span class="text-slate-300">Justificado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7: Confirmação -->
+        <div class="glass-card p-6 animate-slide-up hidden" id="step-confirm" style="animation-delay: 0.6s">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="step-indicator">7</div>
+            <h2 class="text-xl font-semibold text-white">Confirmação</h2>
+          </div>
+
+          <input type="checkbox" id="choose-me" class="hidden" required>
+          <label for="choose-me" class="custom-checkbox block" id="checkbox-label">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 border-2 border-slate-400 rounded-lg flex items-center justify-center transition-all duration-300"
+                id="checkbox-icon-container">
+                <svg class="w-5 h-5 text-white opacity-0 transition-all duration-300 scale-0" id="checkbox-icon" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <span class="text-sm text-slate-300 flex-1" id="confirmation-text">
+                Eu confirmo que estou comprometido em atender as demandas do setor com precisão e cuidado, evitando erros e desperdícios.
+              </span>
+            </div>
+          </label>
+
+          <!-- ✅ ÚNICO botão final (sem redundância com nav) -->
+          <button type="button" id="btn-concluir" class="btn-primary w-full mt-6 hidden" onclick="validateAndOpenModal()">
+            Concluir Checklist
+          </button>
+        </div>
+
+        <!-- Navegação do Wizard -->
+        <div class="glass-card p-4 animate-slide-up" id="wizard-nav" style="animation-delay: 0.7s">
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" class="btn-secondary py-3 rounded-xl font-semibold w-1/2" onclick="goBack()">
+              ◀ Voltar
+            </button>
+            <button type="button" class="btn-primary py-3 rounded-xl font-semibold w-1/2" onclick="goNext()">
+              Próximo ▶
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 text-center" id="wizard-hint"></p>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Modal de Confirmação -->
+  <div id="modelConfirm" class="fixed hidden z-50 inset-0 bg-black/70 backdrop-blur-sm overflow-y-auto px-4">
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="modal-content w-full max-w-md p-6 relative">
+        <button onclick="closeModal('modelConfirm')" type="button"
+          class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">✕</button>
+
+        <div class="text-center">
+          <h3 class="text-2xl font-bold text-white mb-2">Confirmar Registro</h3>
+          <p class="text-slate-400 mb-6" id="modal-confirmation-text">Tem certeza que deseja realizar esse registro?</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="closeModal('modelConfirm')" class="btn-secondary py-3 rounded-xl font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" form="checklist-form" class="btn-primary py-3">
+              Confirmar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
+  <script>
+    // =========================
+    // Variáveis globais
+    // =========================
+    let photoUploaded = false;
+    let selectedVehicle = null;
+    let currentMode = 'checklist';
+
+    // Wizard
+    let currentStep = 1;
+
+    // =========================
+    // Helpers Data (ISO LOCAL)
+    // =========================
+    function toLocalISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function setTodayHiddenDate() {
+      const t = new Date();
+      t.setHours(0, 0, 0, 0);
+      document.getElementById('data-hidden').value = toLocalISO(t);
+    }
+
+    // =========================
+    // Calendário (STATUS) - VISUALIZAÇÃO APENAS
+    // =========================
+    let calendarStatusData = {};
+    let datePickerInstance = null;
+    let calendarLoadPromise = null;
+
+    function updateCalendarDisplay() {
+      const days = document.querySelectorAll('.flatpickr-day');
+      days.forEach(day => {
+        const dateStr = day.dateObj ? formatDateISO(day.dateObj) : null;
+        day.classList.remove('status-complete', 'status-justified', 'status-pending');
+
+        if (dateStr && calendarStatusData[dateStr]) {
+          const info = calendarStatusData[dateStr];
+          day.classList.add(`status-${info.status}`);
+          const tooltip =
+            info.status === 'complete' ? 'Checklist completo' :
+            info.status === 'justified' ? `Justificado: ${info.justification || 'Sem detalhes'}` :
+            'Checklist pendente';
+          day.setAttribute('title', tooltip);
+        }
+      });
+    }
+
+    function fetchCalendarStatus() {
+      if (calendarLoadPromise) return calendarLoadPromise;
+
+      calendarLoadPromise = (async () => {
+        const today = new Date();
+        const startDate = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+        const endDate = new Date(today.getFullYear(), today.getMonth() + 3, 0);
+
+        try {
+          const response = await fetch(`/api/calendar-status?startDate=${formatDateISO(startDate)}&endDate=${formatDateISO(endDate)}`);
+          const data = await response.json();
+          calendarStatusData = (data && data.success) ? (data.calendarStatus || {}) : {};
+        } catch (e) {
+          calendarStatusData = {};
+        }
+      })().finally(() => {
+        calendarLoadPromise = null;
+      });
+
+      return calendarLoadPromise;
+    }
+
+    function initializeCalendarViewOnly() {
+      const t = new Date();
+      t.setHours(0, 0, 0, 0);
+
+      if (datePickerInstance) datePickerInstance.destroy();
+
+      datePickerInstance = flatpickr("#datepicker", {
+        dateFormat: "d/m/Y",
+        disableMobile: true,
+        allowInput: false,
+        defaultDate: t,
+        clickOpens: true,
+        locale: flatpickr.l10ns.pt,
+
+        onReady: async function (_, __, instance) {
+          await fetchCalendarStatus();
+          instance.redraw();
+          requestAnimationFrame(updateCalendarDisplay);
+        },
+
+        onOpen: async function (_, __, instance) {
+          await fetchCalendarStatus();
+          instance.redraw();
+          requestAnimationFrame(updateCalendarDisplay);
+        },
+
+        onChange: function (_, __, instance) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          instance.setDate(today, true);
+          showToast('info', 'Calendário', 'Somente visualização (a data enviada é sempre hoje).');
+        },
+
+        onDayCreate: function (_, __, ___, dayElem) {
+          dayElem.classList.add('flatpickr-disabled');
+          dayElem.style.pointerEvents = 'none';
+
+          const d = dayElem.dateObj;
+          if (!d) return;
+          d.setHours(0, 0, 0, 0);
+
+          const key = formatDateISO(d);
+          const info = calendarStatusData?.[key];
+          if (!info) return;
+
+          dayElem.classList.remove('status-complete', 'status-justified', 'status-pending');
+          dayElem.classList.add(`status-${info.status}`);
+          dayElem.title =
+            info.status === 'complete' ? 'Checklist completo' :
+            info.status === 'justified' ? (info.justification || 'Justificado') :
+            'Checklist pendente';
+        }
+      });
+    }
+
+    // =========================
+    // Wizard (passo a passo)
+    // =========================
+    function maxStep() {
+      // checklist: mode, vehicle, usage, km, fuel, photo, calendar, confirm => 8
+      // justification: mode, vehicle, usage, justification, calendar, confirm => 6
+      return currentMode === 'checklist' ? 8 : 6;
+    }
+
+    function hideAllSteps() {
+      const ids = [
+        'step-mode',
+        'step-vehicle',
+        'step-usage',
+        'step-km',
+        'step-fuel',
+        'step-photo',
+        'step-calendar',
+        'step-confirm',
+        'step-justification'
+      ];
+      ids.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    }
+
+    function updateWizardHint() {
+      const hint = document.getElementById('wizard-hint');
+      if (!hint) return;
+
+      const textMapChecklist = {
+        1: 'Escolha o modo (Checklist ou Justificativa).',
+        2: 'Selecione o veículo para continuar.',
+        3: 'Informe se está rodando na estrada ou na cidade.',
+        4: 'Informe a quilometragem atual (deve ser maior que o KM anterior).',
+        5: 'Selecione o combustível.',
+        6: 'Envie a foto do painel.',
+        7: 'Confira o calendário (somente visualização).',
+        8: 'Confirme e conclua.'
+      };
+
+      const textMapJust = {
+        1: 'Escolha o modo (Checklist ou Justificativa).',
+        2: 'Selecione o veículo para continuar.',
+        3: 'Informe se está rodando na estrada ou na cidade.',
+        4: 'Selecione o motivo (ou escreva em Outros).',
+        5: 'Confira o calendário (somente visualização).',
+        6: 'Confirme e conclua.'
+      };
+
+      hint.textContent = (currentMode === 'checklist' ? textMapChecklist[currentStep] : textMapJust[currentStep]) || '';
+    }
+
+    function showStep(step) {
+      hideAllSteps();
+      const max = maxStep();
+      currentStep = Math.min(Math.max(step, 1), max);
+
+      if (currentMode === 'checklist') {
+        if (currentStep === 1) document.getElementById('step-mode')?.classList.remove('hidden');
+        if (currentStep === 2) document.getElementById('step-vehicle')?.classList.remove('hidden');
+        if (currentStep === 3) document.getElementById('step-usage')?.classList.remove('hidden');
+        if (currentStep === 4) document.getElementById('step-km')?.classList.remove('hidden');
+        if (currentStep === 5) document.getElementById('step-fuel')?.classList.remove('hidden');
+        if (currentStep === 6) document.getElementById('step-photo')?.classList.remove('hidden');
+        if (currentStep === 7) document.getElementById('step-calendar')?.classList.remove('hidden');
+        if (currentStep === 8) document.getElementById('step-confirm')?.classList.remove('hidden');
+      } else {
+        if (currentStep === 1) document.getElementById('step-mode')?.classList.remove('hidden');
+        if (currentStep === 2) document.getElementById('step-vehicle')?.classList.remove('hidden');
+        if (currentStep === 3) document.getElementById('step-usage')?.classList.remove('hidden');
+        if (currentStep === 4) document.getElementById('step-justification')?.classList.remove('hidden');
+        if (currentStep === 5) document.getElementById('step-calendar')?.classList.remove('hidden');
+        if (currentStep === 6) document.getElementById('step-confirm')?.classList.remove('hidden');
+      }
+
+      updateWizardHint();
+      updateWizardButtons();
+      updateConcluirButton();
+    }
+
+    function updateWizardButtons() {
+      const nav = document.getElementById('wizard-nav');
+      if (!nav) return;
+
+      const backBtn = nav.querySelector('button[onclick="goBack()"]');
+      const nextBtn = nav.querySelector('button[onclick="goNext()"]');
+
+      if (backBtn) backBtn.disabled = (currentStep === 1);
+
+      if (nextBtn) {
+        if (currentStep === maxStep()) {
+          nextBtn.textContent = 'Abrir confirmação ▶';
+        } else {
+          nextBtn.textContent = 'Próximo ▶';
+        }
+      }
+    }
+
+    function updateConcluirButton() {
+      const btn = document.getElementById('btn-concluir');
+      if (!btn) return;
+
+      // só aparece no passo final (confirm)
+      const isFinal = (currentStep === maxStep());
+      btn.classList.toggle('hidden', !isFinal);
+    }
+
+    function goBack() {
+      showStep(currentStep - 1);
+    }
+
+    function parseKmNumber(str) {
+      const n = parseFloat(String(str || '').replace(/[^\d]/g, '')) || 0;
+      return n;
+    }
+
+    function validateStep(step) {
+      // passo veículo
+      if (step === 2) {
+        if (!document.getElementById('vehicle-hidden').value) {
+          showToast('warning', 'Atenção!', 'Selecione um veículo!');
+          return false;
+        }
+      }
+
+      // passo tipo de uso
+      if (step === 3) {
+        const u = document.getElementById('usage-hidden').value;
+        if (!u) {
+          showToast('warning', 'Atenção!', 'Selecione se é Cidade ou Estrada!');
+          return false;
+        }
+      }
+
+      // checklist
+      if (currentMode === 'checklist') {
+        if (step === 4) {
+          const kmStr = document.getElementById('km-atual-input')?.value?.trim();
+          if (!kmStr) {
+            showToast('warning', 'Atenção!', 'Informe o KM atual!');
+            return false;
+          }
+
+          const kmAtual = parseKmNumber(kmStr);
+          const kmAnterior = parseKmNumber(document.getElementById('km-anterior-hidden').value);
+
+          if (kmAtual <= kmAnterior) {
+            showToast('error', 'KM inválido!', `O KM atual (${kmAtual.toLocaleString('pt-BR')}) deve ser maior que o KM anterior (${kmAnterior.toLocaleString('pt-BR')}).`);
+            return false;
+          }
+
+          document.getElementById('km-atual-hidden').value = String(kmAtual);
+        }
+
+        if (step === 5) {
+          const fuel = document.getElementById('fuel-hidden').value;
+          if (!fuel) {
+            showToast('warning', 'Atenção!', 'Selecione o combustível!');
+            return false;
+          }
+        }
+
+        if (step === 6) {
+          const hasFile = document.getElementById('picture__input')?.files?.length > 0;
+          if (!hasFile) {
+            showToast('warning', 'Atenção!', 'Envie a foto do painel!');
+            return false;
+          }
+        }
+      } else {
+        // justificativa
+        if (step === 4) {
+          const motivo = document.getElementById('justification-hidden').value?.trim();
+          if (!motivo) {
+            showToast('warning', 'Atenção!', 'Selecione um motivo (ou use "Outros").');
+            return false;
+          }
+        }
+      }
+
+      return true;
+    }
+
+    function goNext() {
+      if (!validateStep(currentStep)) return;
+
+      if (currentStep === maxStep()) {
+        validateAndOpenModal();
+        return;
+      }
+
+      showStep(currentStep + 1);
+    }
+
+    // =========================
+    // Funções de UI/Seleção
+    // =========================
+    function setMode(mode) {
+      currentMode = mode;
+
+      document.getElementById('mode-checklist').classList.toggle('active', mode === 'checklist');
+      document.getElementById('mode-justification').classList.toggle('active', mode === 'justification');
+
+      // limpa campos ao alternar
+      document.getElementById('fuel-hidden').value = '';
+      document.getElementById('usage-hidden').value = '';
+      document.getElementById('km-atual-input').value = '';
+      document.getElementById('km-atual-hidden').value = '';
+      document.getElementById('justification-hidden').value = '';
+
+      // foto não é exigida no modo justificativa
+      if (mode === 'checklist') {
+        document.getElementById('confirmation-text').textContent =
+          'Eu confirmo que estou comprometido em atender as demandas do setor com precisão e cuidado, evitando erros e desperdícios.';
+        document.getElementById('picture__input').required = true;
+      } else {
+        document.getElementById('confirmation-text').textContent =
+          'Eu confirmo que as informações prestadas são verdadeiras e que o motivo da ausência é justificado.';
+        document.getElementById('picture__input').required = false;
+      }
+
+      // reinicia wizard
+      currentStep = 1;
+      showStep(1);
+    }
+
+    function selectVehicle(element) {
+      document.querySelectorAll('.vehicle-grid .selection-card').forEach(card => {
+        card.classList.remove('selected');
+        const ok = card.querySelector('svg');
+        if (ok) ok.style.opacity = '0';
+      });
+
+      element.classList.add('selected');
+      const ok = element.querySelector('svg');
+      if (ok) ok.style.opacity = '1';
+
+      selectedVehicle = {
+        id: element.dataset.id,
+        plate: element.dataset.plate,
+        kmAnterior: parseFloat(element.dataset.kmAnterior) || 0,
+        tipoCombustivel: element.dataset.combustivel
+      };
+
+      document.getElementById('vehicle-hidden').value = selectedVehicle.plate;
+
+      // KM anterior
+      document.getElementById('km-anterior-display').value = selectedVehicle.kmAnterior.toLocaleString('pt-BR') + ' km';
+      document.getElementById('km-anterior-hidden').value = String(selectedVehicle.kmAnterior);
+
+      updateFuelInfo();
+    }
+
+    function selectUsage(type, element) {
+      document.querySelectorAll('#step-usage .selection-card').forEach(card => card.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById('usage-hidden').value = type;
+    }
+
+    function selectJustification(reason, element) {
+      document.querySelectorAll('.justification-grid .selection-card').forEach(card => card.classList.remove('selected'));
+      element.classList.add('selected');
+
+      const otherField = document.getElementById('other-reason-field');
+      const otherText = document.getElementById('other-reason-text');
+
+      if (element.dataset.reason === 'outros') {
+        otherField.classList.remove('hidden');
+        otherText.required = true;
+        otherText.oninput = function () {
+          document.getElementById('justification-hidden').value = this.value.trim() || 'Outros motivos';
+        };
+        document.getElementById('justification-hidden').value = otherText.value.trim() || 'Outros motivos';
+      } else {
+        otherField.classList.add('hidden');
+        otherText.required = false;
+        otherText.value = '';
+        document.getElementById('justification-hidden').value = reason;
+      }
+    }
+
+    function updateFuelInfo() {
+      const fuelInfo = document.getElementById('fuel-vehicle-info');
+      const fuelText = document.getElementById('fuel-vehicle-text');
+
+      if (selectedVehicle?.tipoCombustivel) {
+        fuelText.textContent = `Combustível padrão: ${selectedVehicle.tipoCombustivel}`;
+        fuelInfo.classList.remove('hidden');
+
+        const defaultFuel = document.querySelector(`[data-fuel="${selectedVehicle.tipoCombustivel.toLowerCase()}"]`);
+        if (defaultFuel) selectFuel(selectedVehicle.tipoCombustivel.toLowerCase(), defaultFuel);
+      } else {
+        fuelInfo.classList.add('hidden');
+      }
+    }
+
+    function selectFuel(fuelType, element) {
+      document.querySelectorAll('.fuel-grid .selection-card').forEach(card => card.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById('fuel-hidden').value = fuelType;
+    }
+
+    function initializeKmValidation() {
+      const kmInput = document.getElementById('km-atual-input');
+      if (!kmInput) return;
+
+      kmInput.addEventListener('input', function () {
+        let valor = this.value.replace(/\D/g, '');
+        if (valor) this.value = new Intl.NumberFormat('pt-BR').format(valor);
+
+        // valida em tempo real
+        const kmAtual = parseKmNumber(this.value);
+        const kmAnterior = parseKmNumber(document.getElementById('km-anterior-hidden').value);
+        if (kmAtual && kmAnterior && kmAtual <= kmAnterior) {
+          // só mostra, não bloqueia aqui (bloqueia no próximo)
+          // (evita spam: só avisa quando ficar <=)
+        }
+      });
+
+      kmInput.addEventListener('blur', function () {
+        const kmAtual = parseKmNumber(this.value);
+        const kmAnterior = parseKmNumber(document.getElementById('km-anterior-hidden').value);
+        if (kmAtual && kmAtual <= kmAnterior) {
+          showToast('error', 'KM inválido!', `O KM atual (${kmAtual.toLocaleString('pt-BR')}) deve ser maior que o KM anterior (${kmAnterior.toLocaleString('pt-BR')}).`);
+        }
+      });
+    }
+
+    function initializePhotoUpload() {
+      const input = document.getElementById('picture__input');
+      const container = document.getElementById('camera-container');
+      const placeholder = document.getElementById('camera-placeholder');
+      const preview = document.getElementById('photo-preview');
+      const deleteBtn = document.getElementById('delete-photo-btn');
+
+      if (!input) return;
+
+      input.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          preview.src = ev.target.result;
+          preview.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          deleteBtn.classList.remove('hidden');
+          container.classList.add('has-photo');
+          photoUploaded = true;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function deletePhoto(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const input = document.getElementById('picture__input');
+      const container = document.getElementById('camera-container');
+      const placeholder = document.getElementById('camera-placeholder');
+      const preview = document.getElementById('photo-preview');
+      const deleteBtn = document.getElementById('delete-photo-btn');
+
+      input.value = '';
+      preview.src = '';
+      preview.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      deleteBtn.classList.add('hidden');
+      container.classList.remove('has-photo');
+      photoUploaded = false;
+
+      showToast('info', 'Foto removida', 'A foto foi removida com sucesso.');
+    }
+
+    function initializeCheckbox() {
+      const checkbox = document.getElementById('choose-me');
+      const button = document.getElementById('btn-concluir');
+      const label = document.getElementById('checkbox-label');
+      const iconContainer = document.getElementById('checkbox-icon-container');
+      const icon = document.getElementById('checkbox-icon');
+
+      if (!checkbox) return;
+
+      checkbox.addEventListener('change', function () {
+        if (this.checked) {
+          button.classList.remove('hidden');
+          label.classList.add('checked');
+          iconContainer.style.borderColor = '#10b981';
+          iconContainer.style.backgroundColor = '#10b981';
+          setTimeout(() => {
+            icon.style.opacity = '1';
+            icon.style.transform = 'scale(1)';
+          }, 150);
+        } else {
+          button.classList.add('hidden');
+          label.classList.remove('checked');
+          icon.style.opacity = '0';
+          icon.style.transform = 'scale(0)';
+          setTimeout(() => {
+            iconContainer.style.borderColor = '#94a3b8';
+            iconContainer.style.backgroundColor = 'transparent';
+          }, 150);
+        }
+      });
+    }
+
+    function validateAndOpenModal() {
+      // validações finais
+      if (!document.getElementById('vehicle-hidden').value) {
+        showToast('warning', 'Atenção!', 'Selecione um veículo!');
+        return;
+      }
+
+      if (!document.getElementById('usage-hidden').value) {
+        showToast('warning', 'Atenção!', 'Selecione se é Cidade ou Estrada!');
+        return;
+      }
+
+      if (currentMode === 'checklist') {
+        const kmStr = document.getElementById('km-atual-input')?.value?.trim();
+        if (!kmStr) {
+          showToast('warning', 'Atenção!', 'Informe o KM atual!');
+          return;
+        }
+
+        const kmAtual = parseKmNumber(kmStr);
+        const kmAnterior = parseKmNumber(document.getElementById('km-anterior-hidden').value);
+        if (kmAtual <= kmAnterior) {
+          showToast('error', 'KM inválido!', `O KM atual (${kmAtual.toLocaleString('pt-BR')}) deve ser maior que o KM anterior (${kmAnterior.toLocaleString('pt-BR')}).`);
+          return;
+        }
+
+        const fuel = document.getElementById('fuel-hidden').value;
+        if (!fuel) {
+          showToast('warning', 'Atenção!', 'Selecione o combustível!');
+          return;
+        }
+
+        const hasFile = document.getElementById('picture__input')?.files?.length > 0;
+        if (!hasFile) {
+          showToast('warning', 'Atenção!', 'Envie a foto do painel!');
+          return;
+        }
+      } else {
+        const motivo = document.getElementById('justification-hidden').value?.trim();
+        if (!motivo) {
+          showToast('warning', 'Atenção!', 'Selecione um motivo (ou use "Outros").');
+          return;
+        }
+      }
+
+      openModal('modelConfirm');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function showToast(type, title, message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-green-600',
+        error: 'bg-red-600',
+        warning: 'bg-yellow-600',
+        info: 'bg-blue-600'
+      };
+
+      toast.className = `toast ${colors[type] || colors.info} p-4 rounded-2xl flex items-start gap-3 shadow-2xl pointer-events-auto`;
+      toast.innerHTML = `
+        <div class="flex-1 min-w-0">
+          <h3 class="font-bold text-white text-sm">${title}</h3>
+          <p class="text-sm text-white/90">${message}</p>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white">✕</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    // =========================
+    // Submit: data sempre hoje + normaliza KM
+    // =========================
+    document.getElementById('checklist-form').addEventListener('submit', function () {
+      setTodayHiddenDate();
+
+      // normaliza km
+      const kmInput = document.getElementById('km-atual-input');
+      if (kmInput?.value) {
+        const raw = String(kmInput.value).replace(/[^\d]/g, '');
+        document.getElementById('km-atual-hidden').value = raw;
+        kmInput.value = raw;
+      }
+    });
+
+    // =========================
+    // Inicialização
+    // =========================
+    document.addEventListener("DOMContentLoaded", async function () {
+      // data sempre hoje (sem validar dia)
+      setTodayHiddenDate();
+
+      // toast backend
+      const messageFromBackend = <%- JSON.stringify(message || null) %>;
+      if (messageFromBackend && messageFromBackend.type) {
+        showToast(messageFromBackend.type, messageFromBackend.title, messageFromBackend.text);
+      }
+
+      initializeCalendarViewOnly();
+      initializePhotoUpload();
+      initializeKmValidation();
+      initializeCheckbox();
+
+      // inicia no modo checklist
+      setMode('checklist');
+    });
+  </script>
+</body>
+</html>

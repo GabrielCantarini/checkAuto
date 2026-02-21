@@ -1,0 +1,4 @@
+node_modules/*
+public/img/uploads/motorista/*
+.env
+

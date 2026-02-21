@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket.IO Teste</title>
+</head>
+<body>
+
+  <h2>Chat em tempo real</h2>
+
+  <input id="msg" placeholder="Digite algo...">
+  <button onclick="enviar()">Enviar</button>
+
+  <ul id="mensagens"></ul>
+
+  <!-- Importar Socket.IO -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    function enviar() {
+      const mensagem = document.getElementById('msg').value;
+      socket.emit('mensagem', mensagem);
+    }
+
+    socket.on('mensagem', (data) => {
+      const ul = document.getElementById('mensagens');
+      const li = document.createElement('li');
+      li.textContent = data;
+      ul.appendChild(li);
+    });
+  </script>
+
+</body>
+</html>

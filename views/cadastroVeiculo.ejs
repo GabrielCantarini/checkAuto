@@ -1,0 +1,652 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-100 min-h-screen">
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col sticky top-0 h-screen overflow-y-auto">
+
+      <!-- Logo/Header -->
+      <div class="p-6 border-b border-gray-700">
+        <div class="flex items-center">
+          <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-3">
+            <i class="fas fa-truck text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Gestão Frota</h2>
+            <p class="text-xs text-gray-400">Sistema de Checklists</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav class="flex-1 px-4 py-6 space-y-2">
+
+        <!-- Dashboard Section -->
+        <div class="mb-6">
+          <h3 class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            Dashboard
+          </h3>
+
+          <!-- Visualizações Dropdown -->
+          <div class="space-y-1">
+            <button id="btn-views"
+              class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
+              aria-expanded="false" aria-controls="views-dropdown" type="button">
+              <div class="flex items-center">
+                <i class="fas fa-chart-line h-5 w-5 mr-3"></i>
+                Visualizações
+              </div>
+              <svg class="h-4 w-4 transform transition-transform duration-200"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div class="sidebar-dropdown space-y-1 pl-6" id="views-dropdown" style="display:none;">
+              <a href="/daily" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-calendar-day text-cyan-400 mr-3"></i>
+                Visão Diária
+              </a>
+              <a href="/week" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-calendar-week text-blue-400 mr-3"></i>
+                Visão Semanal
+              </a>
+              <a href="/monthly" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-calendar-alt text-green-400 mr-3"></i>
+                Visão Mensal
+              </a>
+              <a href="/yearly" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-chart-area text-purple-400 mr-3"></i>
+                Visão Anual
+              </a>
+            </div>
+          </div>
+
+          <!-- Relatórios -->
+          <a href="/relatorio" class="flex items-center px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white group transition-all duration-200 mt-1">
+            <i class="fas fa-file-alt h-5 w-5 mr-3 text-orange-400"></i>
+            Relatórios
+          </a>
+        </div>
+
+        <!-- Gestão Section -->
+        <div class="mb-6">
+          <h3 class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            Gestão
+          </h3>
+
+          <!-- Motoristas Dropdown -->
+          <div class="space-y-1">
+            <button id="btn-motoristas"
+              class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
+              aria-expanded="false" aria-controls="motoristas-dropdown" type="button">
+              <div class="flex items-center">
+                <i class="fas fa-users h-5 w-5 mr-3 text-indigo-400"></i>
+                Motoristas
+              </div>
+              <svg class="h-4 w-4 transform transition-transform duration-200"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div class="sidebar-dropdown space-y-1 pl-6" id="motoristas-dropdown" style="display:none;">
+              <a href="/cadastro-motorista" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-user-plus text-green-400 mr-3"></i>
+                Cadastrar
+              </a>
+              <a href="/listar-motoristas" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-list text-blue-400 mr-3"></i>
+                Listar / Editar
+              </a>
+              <a href="/permissoes-dias" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-calendar-check text-cyan-400 mr-3"></i>
+                Dias Permitidos
+              </a>
+            </div>
+          </div>
+
+          <!-- Veículos Dropdown -->
+          <div class="space-y-1 mt-1">
+            <button id="btn-veiculos"
+              class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
+              aria-expanded="false" aria-controls="veiculos-dropdown" type="button">
+              <div class="flex items-center">
+                <i class="fas fa-car h-5 w-5 mr-3 text-yellow-400"></i>
+                Veículos
+              </div>
+              <svg class="h-4 w-4 transform transition-transform duration-200"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div class="sidebar-dropdown space-y-1 pl-6" id="veiculos-dropdown" style="display:none;">
+              <a href="/cadastro-veiculo" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-plus text-blue-400 mr-3"></i>
+                Cadastrar
+                <span class="ml-auto text-xs bg-blue-500 text-white px-2 py-1 rounded-full">Novo</span>
+              </a>
+              <a href="/listar-veiculos" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+                <i class="fas fa-list text-green-400 mr-3"></i>
+                Listar / Editar
+                <span class="ml-auto text-xs bg-green-500 text-white px-2 py-1 rounded-full">Novo</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Footer/Logout -->
+      <div class="p-4 border-t border-gray-700">
+        <a href="/logout" class="w-full flex items-center px-4 py-2.5 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white group transition-all duration-200">
+          <i class="fas fa-sign-out-alt h-5 w-5 mr-3"></i>
+          Sair do Sistema
+        </a>
+        <div class="mt-4 px-3 text-center">
+          <p class="text-xs text-gray-400">Sistema v2.1</p>
+          <p class="text-xs text-gray-500">© 2025 Almeida LTDA</p>
+        </div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+          function openDropdown(dd, btn) {
+            dd.style.display = 'block';
+            btn.setAttribute('aria-expanded', 'true');
+            const arrow = btn.querySelector('svg');
+            if (arrow) arrow.classList.add('rotate-180');
+          }
+
+          function closeDropdown(dd, btn) {
+            dd.style.display = 'none';
+            btn.setAttribute('aria-expanded', 'false');
+            const arrow = btn.querySelector('svg');
+            if (arrow) arrow.classList.remove('rotate-180');
+          }
+
+          function toggleDropdown(button) {
+            const dropdownId = button.getAttribute('aria-controls');
+            const dropdown = document.getElementById(dropdownId);
+            if (!dropdown) return;
+
+            const isOpen = button.getAttribute('aria-expanded') === 'true';
+
+            document.querySelectorAll('button[aria-controls]').forEach(btn => {
+              const dd = document.getElementById(btn.getAttribute('aria-controls'));
+              if (dd) closeDropdown(dd, btn);
+            });
+
+            if (!isOpen) openDropdown(dropdown, button);
+          }
+
+          document.querySelectorAll('button[aria-controls]').forEach(button => {
+            button.addEventListener('click', () => toggleDropdown(button));
+          });
+
+          const currentPath = window.location.pathname;
+
+          function isActiveLink(href, path) {
+            if (href === path) return true;
+            if (!href || href.length <= 1) return false;
+            return path.startsWith(href + '/');
+          }
+
+          document.querySelectorAll('nav a').forEach(link => {
+            const href = link.getAttribute('href');
+            if (!href) return;
+
+            if (isActiveLink(href, currentPath)) {
+              link.classList.remove('text-gray-300', 'hover:bg-gray-700');
+              link.classList.add('bg-blue-600', 'text-white');
+
+              const dropdown = link.closest('.sidebar-dropdown');
+              if (dropdown) {
+                const btn = document.querySelector(`button[aria-controls="${dropdown.id}"]`);
+                if (btn) openDropdown(dropdown, btn);
+              }
+            }
+          });
+
+          const routeGroups = [
+            { pages: ['/daily', '/week', '/monthly', '/yearly'], dropdownId: 'views-dropdown' },
+            { pages: ['/cadastro-motorista', '/listar-motoristas', '/permissoes-dias', '/diasemana'], dropdownId: 'motoristas-dropdown' },
+            { pages: ['/cadastro-veiculo', '/listar-veiculos'], dropdownId: 'veiculos-dropdown' },
+          ];
+
+          routeGroups.forEach(({ pages, dropdownId }) => {
+            const match = pages.some(p => currentPath === p || currentPath.startsWith(p + '/'));
+            if (match) {
+              const dd = document.getElementById(dropdownId);
+              const btn = document.querySelector(`button[aria-controls="${dropdownId}"]`);
+              if (dd && btn) openDropdown(dd, btn);
+            }
+          });
+
+          document.querySelectorAll('.ml-auto span').forEach(badge => {
+            badge.addEventListener('mouseenter', function () { this.style.transform = 'scale(1.1)'; });
+            badge.addEventListener('mouseleave', function () { this.style.transform = 'scale(1)'; });
+          });
+        });
+      </script>
+
+      <style>
+        .space-y-1 { transition: all 0.3s ease; }
+        nav a:hover i { transform: scale(1.1); transition: transform 0.2s ease; }
+        .ml-auto span { animation: pulse 2s infinite; transition: transform 0.2s ease; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        nav::-webkit-scrollbar { width: 4px; }
+        nav::-webkit-scrollbar-track { background: #374151; }
+        nav::-webkit-scrollbar-thumb { background: #6B7280; border-radius: 2px; }
+        nav::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+        aside .sidebar-dropdown { transition: opacity 0.2s ease, transform 0.2s ease; }
+        .bg-blue-600 { box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+        .ml-auto span:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+      </style>
+    </aside>
+
+    <!-- Content -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Header -->
+      <header class="bg-white border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-xl font-semibold text-gray-900 flex items-center gap-3">
+                <span class="w-9 h-9 bg-gray-900 text-white rounded-md flex items-center justify-center">
+                  <i class="fas fa-car"></i>
+                </span>
+                Cadastro de Veículo
+              </h1>
+              <p class="text-sm text-gray-600 mt-1">Preencha as informações do veículo</p>
+            </div>
+
+            <nav class="hidden md:flex text-sm text-gray-600">
+              <a href="/painelMotorista" class="hover:text-gray-900">
+                <i class="fas fa-home mr-2"></i>Dashboard
+              </a>
+              <span class="px-3 text-gray-400">/</span>
+              <span class="text-gray-500">Cadastro Veículo</span>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main class="flex-1 overflow-y-auto">
+        <div class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+
+          <!-- Mensagens de Feedback -->
+          <% if (message) { %>
+            <div class="mb-6 p-4 rounded-md border <%= message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200' %> shadow-sm">
+              <div class="flex items-start gap-3">
+                <i class="fas <%= message.type === 'success' ? 'fa-check-circle text-green-700' : 'fa-exclamation-circle text-red-700' %> text-lg mt-0.5"></i>
+                <div>
+                  <h3 class="text-sm font-semibold <%= message.type === 'success' ? 'text-green-900' : 'text-red-900' %>">
+                    <%= message.title %>
+                  </h3>
+                  <p class="mt-1 text-sm <%= message.type === 'success' ? 'text-green-800' : 'text-red-800' %>">
+                    <%= message.text %>
+                  </p>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Form -->
+          <div class="bg-white border border-gray-200 rounded-md shadow-sm overflow-hidden">
+            <form id="cadastroVeiculo" action="/cad-veiculo" method="POST" enctype="multipart/form-data">
+
+              <!-- Card header -->
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <i class="fas fa-clipboard-list text-gray-700"></i>
+                  Informações do Veículo
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">Campos com * são obrigatórios.</p>
+              </div>
+
+              <!-- Body -->
+              <div class="p-6">
+
+                <!-- Dados Básicos -->
+                <div class="mb-8">
+                  <div class="border-b border-gray-200 pb-3 mb-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Dados básicos</h3>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Placa do Veículo *
+                      </label>
+                      <input type="text" id="numeroPlaca" name="numeroPlaca"
+                        placeholder="ABC-1234"
+                        class="maisculo w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                        maxlength="8" required>
+                      <p id="erroPlaca" class="text-red-500 text-xs mt-2 hidden">
+                        A placa é obrigatória.
+                      </p>
+                    </div>
+
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Marca / Modelo
+                      </label>
+                      <input type="text" name="marcaModelo"
+                        placeholder="Ex: FIAT UNO"
+                        class="maisculo w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                        maxlength="100">
+                    </div>
+
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Cor
+                      </label>
+                      <input type="text" name="cor" placeholder="Ex: BRANCO"
+                        class="maisculo w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                        maxlength="50">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Motorista -->
+                <div class="mb-8">
+                  <div class="border-b border-gray-200 pb-3 mb-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Motorista responsável</h3>
+                  </div>
+
+                  <div class="relative">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      Motorista Responsável *
+                    </label>
+                    <input type="text" id="motoristaSearchInput"
+                      placeholder="Pesquisar motorista por nome..."
+                      autocomplete="off"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white">
+                    <input type="hidden" id="idMotorista" name="idMotorista" value="">
+                    <div id="motoristaSearchResults"
+                      class="absolute z-10 w-full bg-white border border-gray-200 rounded-md shadow-md mt-1 max-h-60 overflow-y-auto hidden">
+                    </div>
+                    <p id="erroMotorista" class="text-red-500 text-xs mt-2 hidden">
+                      O motorista responsável é obrigatório.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Consumo e Autonomia -->
+                <div class="mb-8">
+                  <div class="border-b border-gray-200 pb-3 mb-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Consumo e autonomia (opcional)</h3>
+                  </div>
+
+                  <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      Tipo de Combustível Principal
+                    </label>
+                    <select name="tipoCombustivel" id="tipoCombustivel"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                      <option value="">Selecione o tipo de combustível</option>
+                      <option value="GASOLINA">Gasolina</option>
+                      <option value="ETANOL">Etanol</option>
+                      <option value="DIESEL">Diesel</option>
+                      <option value="GAS">Gás (GNV)</option>
+                      <option value="FLEX">Flex (Gasolina/Etanol)</option>
+                      <option value="HIBRIDO">Híbrido</option>
+                    </select>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Autonomia Gasolina</label>
+                      <div class="relative">
+                        <input type="number" name="autonomiaGasolina"
+                          placeholder="12.5" step="0.1" min="0" max="50"
+                          class="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <span class="absolute right-3 top-2.5 text-gray-500 text-xs">km/l</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Autonomia Etanol</label>
+                      <div class="relative">
+                        <input type="number" name="autonomiaEtanol"
+                          placeholder="8.5" step="0.1" min="0" max="50"
+                          class="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <span class="absolute right-3 top-2.5 text-gray-500 text-xs">km/l</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Autonomia Diesel</label>
+                      <div class="relative">
+                        <input type="number" name="autonomiaDiesel"
+                          placeholder="15.0" step="0.1" min="0" max="50"
+                          class="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <span class="absolute right-3 top-2.5 text-gray-500 text-xs">km/l</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Autonomia Gás (GNV)</label>
+                      <div class="relative">
+                        <input type="number" name="autonomiaGas"
+                          placeholder="14.0" step="0.1" min="0" max="50"
+                          class="w-full px-3 py-2 pr-14 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <span class="absolute right-3 top-2.5 text-gray-500 text-xs">km/m³</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Fotos -->
+                <div class="mb-8">
+                  <div class="border-b border-gray-200 pb-3 mb-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Fotos do veículo</h3>
+                    <p class="text-xs text-gray-600 mt-1">Até 4 fotos (opcional).</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <% for (let i = 1; i <= 4; i++) { %>
+                      <div class="bg-gray-50 border border-gray-200 rounded-md p-3">
+                        <label class="block text-xs font-semibold text-gray-700 mb-2">
+                          Foto <%= i %>
+                        </label>
+
+                        <div class="w-full h-28 bg-white border border-gray-200 rounded-md mb-2 flex items-center justify-center overflow-hidden">
+                          <img id="preview_<%= i %>" class="w-full h-full object-cover hidden" alt="Preview <%= i %>">
+                          <div id="placeholder_<%= i %>" class="text-gray-400 text-center">
+                            <i class="fas fa-camera text-lg mb-1"></i>
+                            <p class="text-[11px]">Nenhuma foto</p>
+                          </div>
+                        </div>
+
+                        <!-- ✅ MANTIDO name="fotosVeiculo" -->
+                        <input type="file" name="fotosVeiculo" id="foto<%= i %>Veiculo" accept="image/*"
+                          onchange="previewImage(event, <%= i %>)"
+                          class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                      </div>
+                    <% } %>
+                  </div>
+                </div>
+
+                <!-- Ações -->
+                <div class="pt-5 border-t border-gray-200 flex items-center justify-between">
+                  <a href="/listar-veiculos"
+                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-arrow-left mr-2"></i> Ver Lista
+                  </a>
+
+                  <div class="flex gap-3">
+                    <button type="button" onclick="limparFormulario()"
+                      class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 inline-flex items-center">
+                      <i class="fas fa-undo mr-2"></i> Limpar
+                    </button>
+
+                    <button type="submit"
+                      class="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 inline-flex items-center">
+                      <i class="fas fa-save mr-2"></i> Cadastrar Veículo
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-90 z-50 hidden">
+    <div class="flex flex-col items-center">
+      <div class="flex space-x-2 mb-4">
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce"></div>
+      </div>
+      <p class="text-gray-700 font-medium text-sm">Cadastrando veículo...</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('cadastroVeiculo');
+      const motoristaSearchInput = document.getElementById('motoristaSearchInput');
+      const idMotoristaHiddenInput = document.getElementById('idMotorista');
+      const motoristaSearchResults = document.getElementById('motoristaSearchResults');
+      const erroMotorista = document.getElementById('erroMotorista');
+
+      let searchTimeout;
+
+      const fetchMotoristas = async (query) => {
+        if (query.length < 2) {
+          motoristaSearchResults.classList.add('hidden');
+          return;
+        }
+        try {
+          const response = await fetch(`/api/motoristas/search?q=${encodeURIComponent(query)}`);
+          const motoristas = await response.json();
+          displayMotoristaResults(motoristas);
+        } catch (error) {
+          console.error('Erro ao buscar motoristas:', error);
+          motoristaSearchResults.classList.add('hidden');
+        }
+      };
+
+      const displayMotoristaResults = (motoristas) => {
+        motoristaSearchResults.innerHTML = '';
+        if (motoristas.length === 0) {
+          motoristaSearchResults.innerHTML = '<div class="p-3 text-gray-500 text-sm">Nenhum motorista encontrado.</div>';
+          motoristaSearchResults.classList.remove('hidden');
+          return;
+        }
+
+        motoristas.forEach(motorista => {
+          const resultItem = document.createElement('div');
+          resultItem.classList.add('flex', 'items-center', 'p-3', 'cursor-pointer', 'hover:bg-blue-50', 'transition-colors');
+          resultItem.innerHTML = `
+            <img src="${motorista.fotoPerfil || '/img/placeholder-user.png'}"
+              alt="${motorista.nomeCompleto}"
+              class="w-8 h-8 rounded-full object-cover mr-3 border border-gray-200">
+            <span class="text-sm">${motorista.nomeCompleto}</span>
+          `;
+          resultItem.addEventListener('click', () => {
+            motoristaSearchInput.value = motorista.nomeCompleto;
+            idMotoristaHiddenInput.value = motorista.id;
+            motoristaSearchResults.classList.add('hidden');
+            erroMotorista.classList.add('hidden');
+          });
+          motoristaSearchResults.appendChild(resultItem);
+        });
+        motoristaSearchResults.classList.remove('hidden');
+      };
+
+      motoristaSearchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        idMotoristaHiddenInput.value = '';
+        erroMotorista.classList.add('hidden');
+
+        const query = e.target.value;
+        searchTimeout = setTimeout(() => fetchMotoristas(query), 300);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!motoristaSearchInput.contains(e.target) && !motoristaSearchResults.contains(e.target)) {
+          motoristaSearchResults.classList.add('hidden');
+        }
+      });
+
+      window.previewImage = function (event, index) {
+        const input = event.target;
+        const file = input.files[0];
+        const preview = document.getElementById(`preview_${index}`);
+        const placeholder = document.getElementById(`placeholder_${index}`);
+
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+          };
+          reader.readAsDataURL(file);
+        } else if (file) {
+          alert('Por favor, selecione apenas arquivos de imagem (PNG, JPG, JPEG)');
+          input.value = '';
+          preview.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+        }
+      };
+
+      document.querySelectorAll('.maisculo').forEach(elemento => {
+        elemento.addEventListener('input', function () {
+          this.value = this.value.toUpperCase();
+        });
+      });
+
+      window.limparFormulario = function () {
+        if (confirm('Tem certeza que deseja limpar todos os campos?')) {
+          form.reset();
+          idMotoristaHiddenInput.value = '';
+          document.querySelectorAll('.text-red-500').forEach(el => el.classList.add('hidden'));
+
+          for (let i = 1; i <= 4; i++) {
+            document.getElementById(`preview_${i}`).classList.add('hidden');
+            document.getElementById(`placeholder_${i}`).classList.remove('hidden');
+          }
+        }
+      };
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let isValid = true;
+
+        document.querySelectorAll('.text-red-500').forEach(el => el.classList.add('hidden'));
+
+        if (!form.numeroPlaca.value.trim()) {
+          document.getElementById('erroPlaca').classList.remove('hidden');
+          isValid = false;
+        }
+
+        if (!idMotoristaHiddenInput.value) {
+          erroMotorista.classList.remove('hidden');
+          isValid = false;
+        }
+
+        if (isValid) {
+          document.getElementById('loadingScreen').classList.remove('hidden');
+          setTimeout(() => form.submit(), 300);
+        } else {
+          const firstError = document.querySelector('.text-red-500:not(.hidden)');
+          if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

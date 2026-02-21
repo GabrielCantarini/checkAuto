@@ -1,0 +1,49 @@
+/* input.css */
+
+/* 1. Diretivas do Tailwind CSS */
+@tailwind base;     /* Injeta os estilos base do Tailwind (normalize, resets, etc.) */
+@tailwind components; /* Injeta as classes de componentes do Tailwind (se você usar, ex: @layer components) */
+@tailwind utilities;  /* Injeta todas as classes de utilitários do Tailwind (flex, text-red-500, etc.) */
+
+/* 2. Seu CSS base customizado (opcional) */
+/* Isso será processado e incluído no seu output.css */
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif; /* Exemplo: define uma fonte padrão para o body */
+    /* text-gray-800; -- Este seria melhor aplicado via classe no body do HTML */
+  }
+
+  h1 {
+    @apply text-4xl font-bold; /* Exemplo: aplica classes Tailwind a um elemento base */
+  }
+}
+
+/* 3. Seus componentes customizados (opcional) */
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700;
+  }
+
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6;
+  }
+}
+
+/* 4. Seu CSS utilitário customizado (opcional) */
+/* Raramente usado, mas é possível */
+/* @layer utilities {
+  .clip-text {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+} */
+
+/* 5. Estilos para classes de terceiros ou globais que você não quer que o Tailwind purge */
+/* Exemplo: para classes de bibliotecas que não são Tailwind */
+/*
+.swiper-button-next,
+.swiper-button-prev {
+  color: #007bff;
+}
+*/

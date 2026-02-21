@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Painel de Checklists</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{
+      --bg0:#070b14;
+      --bg1:#0b1220;
+      --card: rgba(255,255,255,.10);
+      --card2: rgba(255,255,255,.07);
+      --line: rgba(255,255,255,.15);
+      --text:#e5e7eb;
+      --muted:#a8b3c7;
+      --green:#22c55e;
+      --yellow:#f59e0b;
+      --red:#ef4444;
+      --blue:#60a5fa;
+      --lock:#94a3b8;
+    }
+
+    body{
+      margin:0;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(59,130,246,.25), transparent 60%),linear-gradient(135deg, #1b1433);
+      background-size: 400% 400%;
+      animation: gradientAnimation 22s ease infinite;
+      color: var(--text);
+      min-height:100vh;
+    }
+
+    @keyframes gradientAnimation{
+      0%{ background-position: 0% 50%; }
+      50%{ background-position: 100% 50%; }
+      100%{ background-position: 0% 50%; }
+    }
+
+    .app-container{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px 90px;
+    }
+
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.28);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn{
+      border-radius: 16px;
+      padding: 14px 14px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: linear-gradient(180deg, rgba(59,130,246,.26), rgba(59,130,246,.10));
+      box-shadow: 0 10px 26px rgba(2, 6, 23, .35);
+      transition: transform .14s ease, filter .14s ease, opacity .14s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.06); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+
+    .btn2{
+      border-radius: 16px;
+      padding: 14px 14px;
+      border: 1px solid rgba(255,255,255,.20);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      box-shadow: 0 10px 26px rgba(2, 6, 23, .35);
+      transition: transform .14s ease, filter .14s ease, opacity .14s ease;
+    }
+    .btn2:hover{ transform: translateY(-1px); filter: brightness(1.06); }
+    .btn2:active{ transform: translateY(0px) scale(.99); }
+    .btn2[disabled]{ opacity:.45; cursor:not-allowed; }
+
+    #toastContainer{ pointer-events:none; }
+    .toast{ pointer-events:auto; }
+
+    .calendar-wrap{ padding: 16px; }
+
+    .calendar-shell{
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      box-shadow: 0 18px 55px rgba(0,0,0,.28);
+      padding: 12px;
+    }
+
+    .flatpickr-calendar{
+      width: 100% !important;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255,255,255,.96) !important;
+      border: 1px solid rgba(15,23,42,.10) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 20px 50px rgba(2,6,23,.18) !important;
+      overflow: hidden;
+    }
+
+    .flatpickr-months{
+      background: linear-gradient(180deg, rgba(248,250,252,1), rgba(255,255,255,1)) !important;
+      border-bottom: 1px solid rgba(15,23,42,.08) !important;
+      padding: 10px 10px 6px !important;
+    }
+
+    .flatpickr-current-month,
+    .flatpickr-monthDropdown-months,
+    .numInputWrapper{
+      color: rgba(15,23,42,.95) !important;
+      font-weight: 700 !important;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .flatpickr-weekdays{
+      background: transparent !important;
+      border-bottom: 1px solid rgba(15,23,42,.06) !important;
+      padding: 0 8px 6px !important;
+    }
+
+    span.flatpickr-weekday{
+      color: rgba(51,65,85,.95) !important;
+      font-weight: 700 !important;
+      letter-spacing: .02em;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .flatpickr-days{ padding: 10px 10px 14px !important; }
+
+    .flatpickr-day{
+      color: rgba(15,23,42,.85) !important;
+      border-radius: 14px !important;
+      border: 1px solid transparent !important;
+      position: relative;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+    .flatpickr-day:hover{
+      background: rgba(59,130,246,.10) !important;
+      border-color: rgba(59,130,246,.18) !important;
+    }
+
+    .flatpickr-day.today{
+      border-color: rgba(59,130,246,.35) !important;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.10) inset;
+    }
+
+    .dot{
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.98);
+    }
+    .dot.complete{ background: var(--green); }
+    .dot.justified{ background: var(--yellow); }
+    .dot.pending{ background: var(--red); }
+
+    .legend{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      justify-content:center;
+      margin-top: 12px;
+    }
+    .legend .item{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      color: rgba(255,255,255,.92);
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(8px);
+    }
+    .legend .sw{ width:10px; height:10px; border-radius:999px; }
+    .sw.complete{ background: var(--green); }
+    .sw.justified{ background: var(--yellow); }
+    .sw.pending{ background: var(--red); }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+      font-size: 12px;
+      color: rgba(255,255,255,.92);
+      user-select:none;
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media(min-width: 640px){
+      .kv{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .info-card{
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .label{ font-size: 12px; color: rgba(255,255,255,.70); }
+    .value{ font-size: 14px; color: rgba(255,255,255,.95); font-weight: 600; }
+
+    .imgbox{
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.18);
+      overflow: hidden;
+      background: rgba(0,0,0,.25);
+    }
+    .imgbox img{
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display:block;
+    }
+    @media(max-width: 420px){
+      .imgbox img{ height: 220px; }
+    }
+
+    /* ✅ Indicador de polling */
+    #pollingIndicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: rgba(255,255,255,.45);
+    }
+    #pollingDot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pollingPulse 2s ease infinite;
+    }
+    @keyframes pollingPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(.8); }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[99999] space-y-3 max-w-sm"></div>
+
+  <div class="app-container">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <p class="text-white/80 text-sm">Bem-vindo(a),</p>
+        <h1 class="text-2xl font-bold text-white leading-tight">
+          <%= (typeof nomeUsuario !== 'undefined' && nomeUsuario) ? nomeUsuario : 'Motorista' %>
+        </h1>
+      </div>
+      <a href="/logout" class="btn2 text-sm font-semibold text-white/90">Sair</a>
+    </div>
+
+    <!-- Ação do dia -->
+    <div class="glass p-4 md:p-5 mb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold mb-1 text-white">Ação do dia</h2>
+          <p class="text-white/80 text-sm" id="availabilityHint">Carregando...</p>
+        </div>
+        <div class="flex flex-col items-end gap-1">
+          <span id="todayLabel" class="text-sm text-white/80"></span>
+          <!-- ✅ Indicador de atualização em tempo real -->
+    
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button id="btnChecklist" class="btn w-full text-left" type="button" onclick="goChecklist()">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-white font-semibold" id="btnTitle">Carregando...</div>
+              <div class="text-white/75 text-sm" id="btnDesc">Aguarde</div>
+            </div>
+            <span class="text-2xl" id="btnIcon">⏳</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Calendário -->
+    <div class="glass calendar-wrap mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-white">Calendário de Checklists</h2>
+        <span class="pill" id="selectedDatePill">Selecionado: —</span>
+      </div>
+
+      <div class="calendar-shell">
+        <input id="calendarInline" type="text" class="hidden" />
+        <div id="calendarMount"></div>
+
+        <div class="legend">
+          <div class="item"><span class="sw complete"></span> Concluído</div>
+          <div class="item"><span class="sw justified"></span> Justificado</div>
+          <div class="item"><span class="sw pending"></span> Pendente</div>
+        </div>
+
+        <p class="text-center text-xs text-white/80 mt-3">
+          Clique em uma data para ver os detalhes abaixo.
+        </p>
+      </div>
+    </div>
+
+    <!-- Detalhes -->
+    <div class="glass p-4 md:p-5">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 class="text-lg font-semibold text-white" id="detailsTitle">Detalhes do checklist</h2>
+        <span class="pill" id="detailStatusPill">—</span>
+      </div>
+
+      <div id="detailsEmpty" class="text-center text-white/80 text-sm py-8">
+        Selecione uma data no calendário.
+      </div>
+
+      <div id="detailsWrap" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="imgbox">
+            <img id="imgPainel" alt="Foto do painel" src="">
+          </div>
+
+          <div class="space-y-3">
+            <div class="info-card">
+              <div class="label">Veículo</div>
+              <div class="value" id="detailVeiculo">—</div>
+            </div>
+            <div class="info-card">
+              <div class="label">Uso</div>
+              <div class="value" id="detailUso">—</div>
+            </div>
+            <div class="kv">
+              <div class="info-card">
+                <div class="label">KM</div>
+                <div class="value" id="detailKm">—</div>
+              </div>
+              <div class="info-card">
+                <div class="label">Combustível</div>
+                <div class="value" id="detailFuel">—</div>
+              </div>
+            </div>
+            <div class="kv">
+              <div class="info-card">
+                <div class="label">Nota fiscal</div>
+                <div class="value" id="detailNF">—</div>
+              </div>
+              <div class="info-card">
+                <div class="label">Observação</div>
+                <div class="value" id="detailObs">—</div>
+              </div>
+            </div>
+            <div class="info-card" id="justBox" style="display:none;">
+              <div class="label">Justificativa</div>
+              <div class="value" id="detailJust">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="notaPhotoWrap" class="hidden mt-4">
+          <div class="text-white/90 font-semibold mb-2">Foto da nota fiscal</div>
+          <div class="imgbox">
+            <img id="imgNota" alt="Foto da nota fiscal" src="">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-container -->
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
+<script>
+  const API_BASE = "";
+
+  // =========================
+  // Toast
+  // =========================
+  function showToast(type, title, message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    const colors = { success:'bg-green-600', error:'bg-red-600', warning:'bg-yellow-600', info:'bg-blue-600' };
+    const icons = {
+      success:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>',
+      error:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>',
+      warning:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>',
+      info:'<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+    };
+    toast.className = `toast ${colors[type] || colors.info} p-4 rounded-2xl flex items-start gap-3 shadow-2xl`;
+    toast.innerHTML = `
+      <svg class="w-6 h-6 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        ${icons[type] || icons.info}
+      </svg>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-white text-sm">${title}</h3>
+        <p class="text-sm text-white/90">${message}</p>
+      </div>
+      <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  }
+
+  // =========================
+  // Data Cuiabá UTC-4
+  // =========================
+  const CUIABA_OFFSET_MIN = -4 * 60;
+  function pad2(n){ return String(n).padStart(2,'0'); }
+
+  function dateToISOAtOffset(date, offsetMin){
+    const ms = date.getTime() + (offsetMin * 60 * 1000);
+    const d = new Date(ms);
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`;
+  }
+  function isoToBR(iso){
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  function makeRangeISOAtOffset(centerDate, pastDays, futureDays){
+    const base = new Date(centerDate);
+    const start = new Date(base.getTime() - pastDays*24*60*60*1000);
+    const end   = new Date(base.getTime() + futureDays*24*60*60*1000);
+    return {
+      startISO: dateToISOAtOffset(start, CUIABA_OFFSET_MIN),
+      endISO:   dateToISOAtOffset(end,   CUIABA_OFFSET_MIN),
+    };
+  }
+
+  function getIsoWeekdayAtCuiaba(){
+    const now = new Date();
+    const ms = now.getTime() + (CUIABA_OFFSET_MIN * 60 * 1000);
+    const d = new Date(ms);
+    const js = d.getUTCDay();
+    return js === 0 ? 7 : js;
+  }
+  function weekdayKeyFromISOWeekday(iso){
+    switch(iso){
+      case 1: return 'segunda';
+      case 2: return 'terca';
+      case 3: return 'quarta';
+      case 4: return 'quinta';
+      case 5: return 'sexta';
+      case 6: return 'sabado';
+      default: return 'domingo';
+    }
+  }
+
+  async function fetchJSON(url){
+    const res = await fetch(url, { headers: { 'Accept':'application/json' }});
+    const text = await res.text();
+    if(!res.ok){
+      console.error("❌ FETCH FAIL:", url, res.status, text);
+      throw new Error(`HTTP ${res.status} em ${url}: ${text.slice(0,180)}`);
+    }
+    try{ return JSON.parse(text); }
+    catch(e){
+      console.error("❌ NÃO É JSON:", url, text);
+      throw new Error(`Resposta não é JSON em ${url}: ${text.slice(0,180)}`);
+    }
+  }
+
+  // =========================
+  // Permissões
+  // =========================
+  let permissoes = null;
+
+  async function loadPermissoes(){
+    const data = await fetchJSON(`${API_BASE}/api/permissoes-dia`);
+    permissoes = (data && data.success) ? (data.permissoes || null) : null;
+  }
+
+  function canByPermission(key){
+    if(!permissoes) return false;
+    return permissoes[key] === true;
+  }
+
+  // =========================
+  // Botão
+  // =========================
+  function setButtonState({ enabled, title, desc, icon, hint }) {
+    const btn = document.getElementById('btnChecklist');
+    document.getElementById('btnTitle').textContent = title;
+    document.getElementById('btnDesc').textContent  = desc;
+    document.getElementById('btnIcon').textContent  = icon;
+    document.getElementById('availabilityHint').textContent = hint || '';
+    btn.disabled = !enabled;
+  }
+
+  async function resolveActionButtonToday(){
+    const todayISO = dateToISOAtOffset(new Date(), CUIABA_OFFSET_MIN);
+    document.getElementById('todayLabel').textContent = `Hoje: ${isoToBR(todayISO)}`;
+
+    if(permissoes === null){
+      setButtonState({ enabled:false, title:"Checklist indisponível", desc:"Não foi possível carregar permissões.", icon:"⚠️", hint:"Verifique /api/permissoes-dia." });
+      return;
+    }
+
+    const isoWeek = getIsoWeekdayAtCuiaba();
+    const dayKey  = weekdayKeyFromISOWeekday(isoWeek);
+
+    if(!canByPermission(dayKey)){
+      setButtonState({ enabled:false, title:"Checklist bloqueado hoje", desc:"Você não tem permissão para criar checklist hoje.", icon:"🔒", hint:`Dia bloqueado: ${dayKey}` });
+      return;
+    }
+
+    let data;
+    try{
+      data = await fetchJSON(`${API_BASE}/api/checklist-by-date?date=${todayISO}`);
+    }catch(e){
+      console.error(e);
+      setButtonState({ enabled:false, title:"Falha ao verificar status", desc:"Não foi possível consultar o checklist de hoje.", icon:"⚠️", hint:"Verifique /api/checklist-by-date" });
+      return;
+    }
+
+    if(data && data.success && data.found){
+      const c = data.checklist;
+      const isComplete  = c.status === true;
+      const isJustified = !!(c.justificativa && String(c.justificativa).trim() !== '');
+
+      if(isComplete){
+        setButtonState({ enabled:false, title:"Checklist já concluído", desc:"Hoje já foi registrado como concluído.", icon:"✅", hint:"Nada a fazer." });
+        return;
+      }
+      if(isJustified){
+        setButtonState({ enabled:false, title:"Dia já justificado", desc:"Hoje já possui justificativa registrada.", icon:"📝", hint:"Nada a fazer." });
+        return;
+      }
+      // pending
+      setButtonState({ enabled:true, title:"Completar checklist pendente", desc:"Existe registro pendente hoje. Clique para completar.", icon:"🚀", hint:"Ação liberada." });
+      return;
+    }
+
+    setButtonState({ enabled:true, title:"Fazer checklist", desc:"Clique para abrir o formulário e registrar.", icon:"🚀", hint:"Ação liberada." });
+  }
+
+  function goChecklist(){
+    const btn = document.getElementById('btnChecklist');
+    if(btn.disabled){
+      showToast('warning','Bloqueado','Você não pode fazer checklist agora.');
+      return;
+    }
+    window.location.href = `${API_BASE}/CriarChecklist`;
+  }
+
+  // =========================
+  // ✅ Polling em tempo real
+  // =========================
+  let pollingInterval  = null;
+  let lastPermissoesHash = null;
+
+  function hashPermissoes(p){
+    if(!p) return 'null';
+    return ['domingo','segunda','terca','quarta','quinta','sexta','sabado']
+      .map(d => `${d}:${!!p[d]}`).join(',');
+  }
+
+  async function pollPermissoes(){
+    try{
+      const data  = await fetchJSON(`${API_BASE}/api/permissoes-dia`);
+      const novas = (data && data.success) ? (data.permissoes || null) : null;
+      const novoHash = hashPermissoes(novas);
+
+      if(novoHash !== lastPermissoesHash){
+        console.log('🔄 Permissões alteradas — atualizando botão...');
+
+        const isFirst = lastPermissoesHash === null;
+        lastPermissoesHash = novoHash;
+        permissoes = novas;
+
+        await resolveActionButtonToday();
+
+        // Não exibe toast na carga inicial
+        if(!isFirst){
+          showToast('info', 'Permissões atualizadas', 'Os dias liberados foram alterados pelo fiscal.');
+        }
+      }
+    }catch(e){
+      console.warn('⚠️ Polling falhou:', e.message);
+    }
+  }
+
+  function startPolling(intervalMs = 15000){
+    if(pollingInterval) clearInterval(pollingInterval);
+    pollingInterval = setInterval(pollPermissoes, intervalMs);
+    console.log(`✅ Polling iniciado — verificando a cada ${intervalMs / 1000}s`);
+  }
+
+  // =========================
+  // Calendário + detalhes
+  // =========================
+  let calendarStatusData = {};
+  let fp = null;
+  let selectedISO = null;
+
+  function mountFlatpickrInline(){
+    const mount = document.getElementById('calendarMount');
+    mount.innerHTML = '';
+
+    fp = flatpickr("#calendarInline", {
+      inline: true,
+      appendTo: mount,
+      showMonths: 1,
+      dateFormat: "d/m/Y",
+      disableMobile: true,
+      allowInput: false,
+      clickOpens: false,
+      locale: { ...flatpickr.l10ns.pt, firstDayOfWeek: 0 },
+
+      onReady(){
+        const todayISO = dateToISOAtOffset(new Date(), CUIABA_OFFSET_MIN);
+        setSelectedDate(todayISO);
+      },
+
+      onChange(selectedDates){
+        if(!selectedDates || !selectedDates[0]) return;
+        const iso = dateToISOAtOffset(selectedDates[0], CUIABA_OFFSET_MIN);
+        setSelectedDate(iso);
+      },
+
+      onDayCreate(_, __, ___, dayElem){
+        const old = dayElem.querySelector('.dot');
+        if(old) old.remove();
+        const d = dayElem.dateObj;
+        if(!d) return;
+        const iso  = dateToISOAtOffset(d, CUIABA_OFFSET_MIN);
+        const info = calendarStatusData?.[iso];
+        if(!info) return;
+        const dot = document.createElement('div');
+        dot.className = `dot ${info.status}`;
+        dayElem.appendChild(dot);
+        if(info.status === 'complete')  dayElem.title = 'Checklist concluído';
+        if(info.status === 'justified') dayElem.title = info.justification ? `Justificado: ${info.justification}` : 'Justificado';
+        if(info.status === 'pending')   dayElem.title = 'Checklist pendente';
+      }
+    });
+  }
+
+  async function loadCalendarStatus(){
+    const now = new Date();
+    const { startISO, endISO } = makeRangeISOAtOffset(now, 120, 45);
+    const data = await fetchJSON(`${API_BASE}/api/calendar-status?startDate=${startISO}&endDate=${endISO}`);
+    calendarStatusData = (data && data.success) ? (data.calendarStatus || {}) : {};
+    if(fp) fp.redraw();
+  }
+
+  function normalizePhotoUrl(p){
+    if(!p) return null;
+    const s = String(p);
+    if(s.startsWith("../"))    return "/" + s.slice(3);
+    if(s.startsWith("public/")) return "/" + s.slice(7);
+    if(s.startsWith("/"))      return s;
+    return "/" + s;
+  }
+
+  function setStatusPill(kind){
+    const pill = document.getElementById('detailStatusPill');
+    const map = {
+      none:      { t:"Sem registro",  cls:"border border-white/20 bg-white/10" },
+      complete:  { t:"Concluído",     cls:"border border-green-400/30 bg-green-500/15" },
+      justified: { t:"Justificado",   cls:"border border-yellow-400/30 bg-yellow-500/15" },
+      pending:   { t:"Pendente",      cls:"border border-red-400/30 bg-red-500/15" },
+    };
+    const m = map[kind] || map.none;
+    pill.className = `pill ${m.cls}`;
+    pill.textContent = m.t;
+  }
+
+  function renderDetails(found, checklist, iso){
+    const empty   = document.getElementById('detailsEmpty');
+    const wrap    = document.getElementById('detailsWrap');
+    const justBox = document.getElementById('justBox');
+    const notaWrap= document.getElementById('notaPhotoWrap');
+
+    document.getElementById('detailsTitle').textContent = `Detalhes do checklist • ${isoToBR(iso)}`;
+
+    if(!found || !checklist){
+      empty.classList.remove('hidden');
+      empty.textContent = 'Nenhum checklist encontrado para esta data.';
+      wrap.classList.add('hidden');
+      setStatusPill('none');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    wrap.classList.remove('hidden');
+
+    if(checklist.status === true)   setStatusPill('complete');
+    else if(checklist.justificativa) setStatusPill('justified');
+    else                             setStatusPill('pending');
+
+    const v = checklist.veiculo;
+    document.getElementById('detailVeiculo').textContent =
+      v ? `${v.marcaModelo || 'Veículo'} • ${v.numeroPlaca || ''}` : '—';
+
+    let uso = '—';
+    if(checklist.estrada) uso = 'Estrada';
+    if(checklist.cidade)  uso = checklist.estrada ? 'Estrada + Cidade' : 'Cidade';
+    document.getElementById('detailUso').textContent  = uso;
+    document.getElementById('detailKm').textContent   = checklist.kilometragem ? `${checklist.kilometragem} km` : '—';
+    document.getElementById('detailFuel').textContent = checklist.tipoCombustivel   || '—';
+    document.getElementById('detailNF').textContent   = checklist.numeroNotaFiscal  || '—';
+    document.getElementById('detailObs').textContent  = checklist.observacao        || '—';
+
+    if(checklist.justificativa && String(checklist.justificativa).trim() !== ''){
+      justBox.style.display = '';
+      document.getElementById('detailJust').textContent = checklist.justificativa;
+    }else{
+      justBox.style.display = 'none';
+      document.getElementById('detailJust').textContent = '—';
+    }
+
+    const painelUrl = normalizePhotoUrl(checklist.fotoNivelCombustivel);
+    const notaUrl   = normalizePhotoUrl(checklist.fotoNotaFiscal);
+
+    const imgPainel = document.getElementById('imgPainel');
+    imgPainel.src           = painelUrl || '';
+    imgPainel.style.display = painelUrl ? 'block' : 'none';
+
+    if(notaUrl){
+      notaWrap.classList.remove('hidden');
+      document.getElementById('imgNota').src = notaUrl;
+    }else{
+      notaWrap.classList.add('hidden');
+      document.getElementById('imgNota').src = '';
+    }
+  }
+
+  async function loadChecklistDetails(iso){
+    const data = await fetchJSON(`${API_BASE}/api/checklist-details?date=${iso}`);
+    if(data && data.success && data.found){
+      renderDetails(true, data.checklist, iso);
+    }else{
+      renderDetails(false, null, iso);
+    }
+  }
+
+  function setSelectedDate(iso){
+    selectedISO = iso;
+    document.getElementById('selectedDatePill').textContent = `Selecionado: ${isoToBR(iso)}`;
+    loadChecklistDetails(iso).catch(err => {
+      console.error(err);
+      showToast('warning','Aviso','Não foi possível carregar os detalhes do checklist.');
+      renderDetails(false, null, iso);
+    });
+  }
+
+  // =========================
+  // ✅ Init
+  // =========================
+  document.addEventListener('DOMContentLoaded', async () => {
+
+    // Toast backend
+    try{
+      const messageFromBackend = <%- JSON.stringify(message || null) %>;
+      if(messageFromBackend && messageFromBackend.type){
+        showToast(messageFromBackend.type, messageFromBackend.title, messageFromBackend.text);
+      }
+    }catch(e){}
+
+    // 1) Carrega permissões e define hash inicial
+    try{ await loadPermissoes(); }catch(e){ console.error(e); permissoes = null; }
+    lastPermissoesHash = hashPermissoes(permissoes); // ✅ hash inicial (sem toast)
+    await resolveActionButtonToday();
+
+    // 2) Calendário
+    mountFlatpickrInline();
+    try{ await loadCalendarStatus(); }
+    catch(e){ console.error(e); showToast('warning','Aviso','Não foi possível carregar o status do calendário.'); }
+
+    // 3) Fallback seleção
+    if(!selectedISO){
+      const todayISO = dateToISOAtOffset(new Date(), CUIABA_OFFSET_MIN);
+      setSelectedDate(todayISO);
+    }
+
+    // 4) ✅ Inicia polling — verifica mudanças a cada 15s
+    startPolling(1000);
+
+    // 5) ✅ Verifica imediatamente ao voltar para a aba
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible'){
+        pollPermissoes();
+      }
+    });
+  });
+</script>
+</body>
+</html>

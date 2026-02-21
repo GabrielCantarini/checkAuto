@@ -1,0 +1,621 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-50">
+  <div class="flex h-screen">
+    <%- include('partials/sidebar') %>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                <i class="fas fa-calendar-alt text-green-600 mr-3"></i>
+                Visão Mensal - <%= mesNome %>
+              </h1>
+              <p class="text-sm text-gray-600 mt-1">
+                Período: <span class="font-medium"><%= primeiroDia %></span> a
+                <span class="font-medium"><%= ultimoDia %></span>
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                <i class="fas fa-info-circle mr-1"></i>
+                Pendente só conta quando o DiaSemana permite. Sem permissão = N/A. Checklist fora do permitido = EXTRA.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/daily"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-calendar-day mr-2"></i>
+                Diário
+              </a>
+
+              <a href="/week"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-calendar-week mr-2"></i>
+                Semanal
+              </a>
+
+              <span class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg">
+                <i class="fas fa-calendar-alt mr-2"></i>
+                Mensal
+              </span>
+
+              <a href="/yearly"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fas fa-chart-area mr-2"></i>
+                Anual
+              </a>
+
+         
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+
+          <div class="bg-white shadow rounded-lg mb-6">
+            <div class="px-6 py-4">
+              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <form action="/monthly" method="get" class="flex items-center">
+                    <div class="relative">
+                      <input id="monthPicker" type="month" name="month" value="<%= mesAno %>"
+                        class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-calendar text-gray-400"></i>
+                      </div>
+                    </div>
+                    <button type="submit"
+                      class="ml-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                      <i class="fas fa-search"></i>
+                    </button>
+                  </form>
+
+                  <div class="flex items-center space-x-1">
+                    <button id="prev-month"
+                      class="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                      <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <button id="current-month"
+                      class="px-3 py-2 text-sm text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                      Mês Atual
+                    </button>
+
+                    <button id="next-month"
+                      class="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <div class="relative">
+                    <input id="searchInput" type="text" placeholder="Buscar motorista..."
+                      class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 w-64">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                  </div>
+
+                  <select id="performanceFilter"
+                    class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <option value="">Todas as Performances</option>
+                    <option value="excelente">Excelente (80%+)</option>
+                    <option value="boa">Boa (60-79%)</option>
+                    <option value="regular">Regular (40-59%)</option>
+                    <option value="baixa">Baixa (&lt;40%)</option>
+                  </select>
+
+                  <select id="filialFilter"
+                    class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <option value="">Todas as Filiais</option>
+                    <%
+                      const filiais = [...new Set((motoristas || [])
+                        .map(m => (m.filial || '').trim())
+                        .filter(f => f.length > 0)
+                      )].sort((a,b) => a.localeCompare(b, 'pt-BR'));
+                      filiais.forEach(filial => {
+                    %>
+                      <option value="<%= filial %>"><%= filial %></option>
+                    <% }); %>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <% if (calendarDays && calendarDays.length) { %>
+            <div class="bg-white shadow rounded-lg mb-6 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  <i class="fas fa-th text-green-600 mr-2"></i>
+                  Resumo Diário do Mês
+                </h3>
+                <span class="text-xs text-gray-500">
+                  Clique em um dia para abrir a visão diária
+                </span>
+              </div>
+
+              <div class="p-6">
+                <div class="grid grid-cols-7 gap-2">
+                  <% calendarDays.forEach(d => {
+                    const total = d.total || 0;
+                    const completos = d.completos || 0;
+                    const pendentes = d.pendentes || 0;
+                    const taxa = total ? Math.round((completos / total) * 100) : 0;
+
+                    let bg = 'bg-gray-100 text-gray-700 border-gray-200';
+                    if(total > 0 && taxa >= 80) bg = 'bg-green-100 text-green-800 border-green-200';
+                    else if(total > 0 && taxa >= 60) bg = 'bg-yellow-100 text-yellow-800 border-yellow-200';
+                    else if(total > 0) bg = 'bg-red-100 text-red-800 border-red-200';
+                  %>
+                    <a href="/daily?date=<%= d.iso %>"
+                      class="p-3 rounded-lg border <%= bg %> hover:shadow transition text-center">
+                      <div class="text-sm font-bold"><%= d.dayNumber %></div>
+                      <div class="text-[11px] opacity-80">
+                        <%= completos %>/<%= total %>
+                      </div>
+                      <div class="text-[10px] opacity-70 mt-1">
+                        Pend: <%= pendentes %>
+                      </div>
+                    </a>
+                  <% }) %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-users text-blue-600 text-xl"></i>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Motoristas</p>
+                  <p class="text-2xl font-bold text-gray-900"><%= stats?.totalMotoristas ?? 0 %></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clipboard-list text-purple-600 text-xl"></i>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Esperado (permitidos)</p>
+                  <p class="text-2xl font-bold text-gray-900"><%= stats?.totalChecklists ?? 0 %></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">OK + Just.</p>
+                  <p class="text-2xl font-bold text-green-600"><%= stats?.totalCompletos ?? 0 %></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Justificados</p>
+                  <p class="text-2xl font-bold text-yellow-600"><%= stats?.totalParciais ?? 0 %></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-indigo-500">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-chart-line text-indigo-600 text-xl"></i>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-500">Taxa Conclusão</p>
+                  <p class="text-2xl font-bold text-indigo-600"><%= stats?.taxaGeralConclusao ?? 0 %>%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  <i class="fas fa-chart-line text-green-600 mr-2"></i>
+                  Evolução Mensal (dia a dia)
+                </h3>
+                <div class="flex items-center space-x-2">
+                  <button id="toggleChart"
+                    class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors">
+                    <i class="fas fa-sync-alt mr-1"></i>
+                    Atualizar
+                  </button>
+                </div>
+              </div>
+              <div class="h-64">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+              <p class="text-xs text-gray-500 mt-3">
+                <i class="fas fa-info-circle mr-1"></i>
+                O gráfico usa o endpoint <code>/monthly-data?month=YYYY-MM</code>.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+                Top Performers
+              </h3>
+              <div class="space-y-3">
+                <% (topPerformers || []).forEach((motorista, index) => { %>
+                  <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                      <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                        <span class="text-sm font-bold text-yellow-700"><%= index + 1 %></span>
+                      </div>
+                      <div>
+                        <p class="text-sm font-medium text-gray-900"><%= motorista.nomeCompleto %></p>
+                        <p class="text-xs text-gray-500"><%= motorista.filial || '—' %></p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-sm font-bold text-green-600"><%= motorista.taxaConclusao ?? 0 %>%</p>
+                      <p class="text-xs text-gray-500"><%= (motorista.completos ?? 0) + (motorista.parciais ?? 0) %>/<%= motorista.totalChecklists ?? 0 %></p>
+                    </div>
+                  </div>
+                <% }); %>
+
+                <% if (!topPerformers || topPerformers.length === 0) { %>
+                  <div class="text-center py-4 text-gray-500">
+                    <i class="fas fa-info-circle mb-2"></i>
+                    <p class="text-sm">Nenhum dado suficiente</p>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-lg shadow p-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                Precisam Atenção
+              </h3>
+              <div class="space-y-3">
+                <% (precisamAtencao || []).forEach(motorista => { %>
+                  <div class="p-3 bg-red-50 rounded-lg border-l-4 border-red-400">
+                    <p class="text-sm font-medium text-gray-900"><%= motorista.nomeCompleto %></p>
+                    <p class="text-xs text-gray-600"><%= motorista.filial || '—' %></p>
+                    <div class="flex items-center justify-between mt-2">
+                      <span class="text-xs font-medium text-red-600"><%= motorista.taxaConclusao ?? 0 %>%</span>
+                      <span class="text-xs text-gray-500"><%= (motorista.completos ?? 0) + (motorista.parciais ?? 0) %>/<%= motorista.totalChecklists ?? 0 %></span>
+                    </div>
+                  </div>
+                <% }); %>
+
+                <% if (!precisamAtencao || precisamAtencao.length === 0) { %>
+                  <div class="text-center py-4 text-gray-500">
+                    <i class="fas fa-check-circle text-green-500 mb-2"></i>
+                    <p class="text-sm">Todos estão bem!</p>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 bg-white rounded-lg shadow overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  <i class="fas fa-table text-green-600 mr-2"></i>
+                  Detalhamento por Motorista
+                </h3>
+
+          
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Motorista</th>
+                      <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Esperado</th>
+                      <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Taxa</th>
+                      <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
+                      <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Permissões</th>
+                      <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Últimos</th>
+                    </tr>
+                  </thead>
+
+                  <tbody class="bg-white divide-y divide-gray-200" id="motoristaTableBody">
+                    <% (motoristas || []).forEach(motorista => {
+                      const nomeLower = (motorista.nomeCompleto || '').toLowerCase();
+                      const filialLower = (motorista.filial || '').toLowerCase();
+                    %>
+                      <tr class="hover:bg-gray-50 transition-colors motorista-row"
+                        data-performance="<%= motorista.performance || '' %>"
+                        data-nome="<%= nomeLower %>"
+                        data-filial="<%= filialLower %>">
+
+                        <td class="px-6 py-4">
+                          <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                              <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                <i class="fas fa-user text-gray-500"></i>
+                              </div>
+                            </div>
+                            <div class="ml-4">
+                              <div class="text-sm font-medium text-gray-900">
+                                <%= motorista.nomeCompleto %>
+                              </div>
+                              <div class="text-sm text-gray-500">
+                                <i class="fas fa-building mr-1"></i>
+                                <%= motorista.filial || '—' %>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                          <div class="space-y-1">
+                            <div class="text-sm font-medium text-gray-900">
+                              <%= motorista.totalChecklists ?? 0 %> esperado
+                            </div>
+                            <div class="flex justify-center space-x-2">
+                              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <%= motorista.completos ?? 0 %>
+                              </span>
+                              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                <%= motorista.parciais ?? 0 %>
+                              </span>
+                              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                <%= motorista.pendentes ?? 0 %>
+                              </span>
+                            </div>
+                            <div class="text-[11px] text-gray-500">
+                              N/A: <%= motorista.na ?? 0 %> • Extra: <%= motorista.extra ?? 0 %>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                          <div class="flex items-center justify-center">
+                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                              <div class="h-2 rounded-full <%= 
+                                (motorista.taxaConclusao ?? 0) >= 80 ? 'bg-green-500' : 
+                                (motorista.taxaConclusao ?? 0) >= 60 ? 'bg-yellow-500' : 
+                                (motorista.taxaConclusao ?? 0) >= 40 ? 'bg-orange-500' : 'bg-red-500'
+                              %>" style="width: <%= motorista.taxaConclusao ?? 0 %>%"></div>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900"><%= motorista.taxaConclusao ?? 0 %>%</span>
+                          </div>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                          <% if (motorista.performance === 'excelente') { %>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              <i class="fas fa-star mr-1"></i> Excelente
+                            </span>
+                          <% } else if (motorista.performance === 'boa') { %>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              <i class="fas fa-thumbs-up mr-1"></i> Boa
+                            </span>
+                          <% } else if (motorista.performance === 'regular') { %>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                              <i class="fas fa-minus mr-1"></i> Regular
+                            </span>
+                          <% } else { %>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                              <i class="fas fa-exclamation-triangle mr-1"></i> Baixa
+                            </span>
+                          <% } %>
+                        </td>                      
+
+                        <td class="px-6 py-4">
+                          <div class="flex flex-wrap gap-1 justify-center">
+                            <% (motorista.ultimosChecklists || []).forEach(checklist => {
+                              const s = checklist.status;
+                              const cls = s === 'completo'
+                                ? 'bg-green-100 text-green-700'
+                                : s === 'parcial'
+                                  ? 'bg-yellow-100 text-yellow-700'
+                                  : s === 'extra'
+                                    ? 'bg-blue-100 text-blue-700'
+                                    : s === 'na'
+                                      ? 'bg-gray-100 text-gray-700'
+                                      : 'bg-red-100 text-red-700';
+                            %>
+                              <a href="/detalhe/<%= checklist.id %>" class="relative group">
+                                <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold <%= cls %>">
+                                  <%= checklist.dataInicio ?? '•' %>
+                                </div>
+
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                                  <div><b>Checklist</b></div>
+                                  <div><%= checklist.dataInicio ?? '' %></div>
+                                  <div>Status: <%= checklist.status ?? '-' %></div>
+                                </div>
+                              </a>
+                            <% }); %>
+
+                            <% if (!motorista.ultimosChecklists || motorista.ultimosChecklists.length === 0) { %>
+                              <span class="text-xs text-gray-400">Nenhum</span>
+                            <% } %>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="bg-gray-50 px-6 py-3 border-t border-gray-200">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                  <div class="text-sm text-gray-500">
+                    Mostrando <span id="visibleCount"><%= (motoristas || []).length %></span> de <%= (motoristas || []).length %> motoristas
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Clique nos círculos para ver detalhes do checklist
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-90 z-50 hidden">
+    <div class="flex flex-col items-center">
+      <div class="flex space-x-2 mb-4">
+        <div class="h-4 w-4 bg-green-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+        <div class="h-4 w-4 bg-green-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+        <div class="h-4 w-4 bg-green-600 rounded-full animate-bounce"></div>
+      </div>
+      <p class="text-gray-600">Carregando dados mensais...</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("searchInput");
+      const performanceFilter = document.getElementById("performanceFilter");
+      const filialFilter = document.getElementById("filialFilter");
+      const tableRows = document.querySelectorAll(".motorista-row");
+      const visibleCount = document.getElementById("visibleCount");
+      const monthPicker = document.getElementById("monthPicker");
+      const prevButton = document.getElementById("prev-month");
+      const nextButton = document.getElementById("next-month");
+      const currentButton = document.getElementById("current-month");
+      const form = monthPicker.closest("form");
+
+      let monthlyChart = null;
+
+      function showLoading() {
+        document.getElementById('loadingScreen').classList.remove('hidden');
+      }
+
+      function filterTable() {
+        const searchTerm = (searchInput.value || '').toLowerCase();
+        const performanceValue = performanceFilter.value;
+        const filialValue = filialFilter.value;
+        let visibleRows = 0;
+
+        tableRows.forEach(row => {
+          const nome = row.dataset.nome || '';
+          const performance = row.dataset.performance || '';
+          const filial = row.dataset.filial || '';
+
+          const matchesSearch = nome.includes(searchTerm);
+          const matchesPerformance = !performanceValue || performance === performanceValue;
+          const matchesFilial = !filialValue || filial === filialValue.toLowerCase();
+
+          if (matchesSearch && matchesPerformance && matchesFilial) {
+            row.style.display = '';
+            visibleRows++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        visibleCount.textContent = visibleRows;
+      }
+
+      searchInput.addEventListener("input", filterTable);
+      performanceFilter.addEventListener("change", filterTable);
+      filialFilter.addEventListener("change", filterTable);
+
+      function updateMonth(months) {
+        showLoading();
+        const currentDate = new Date(monthPicker.value + '-01T12:00:00');
+        currentDate.setMonth(currentDate.getMonth() + months);
+        const yyyy = currentDate.getFullYear();
+        const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
+        monthPicker.value = `${yyyy}-${mm}`;
+        form.submit();
+      }
+
+      prevButton.addEventListener("click", () => updateMonth(-1));
+      nextButton.addEventListener("click", () => updateMonth(1));
+
+      currentButton.addEventListener("click", function () {
+        showLoading();
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        monthPicker.value = `${yyyy}-${mm}`;
+        form.submit();
+      });
+
+      form.addEventListener('submit', showLoading);
+
+      async function initChart() {
+        const canvas = document.getElementById('monthlyChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        try {
+          const response = await fetch(`/monthly-data?month=<%= mesAno %>`);
+          if (!response.ok) throw new Error('endpoint monthly-data falhou');
+          const data = await response.json();
+
+          monthlyChart = new Chart(ctx, {
+            type: 'line',
+            data,
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top' }
+              },
+              scales: {
+                y: { beginAtZero: true },
+                x: { title: { display: true, text: 'Dia do Mês' } }
+              },
+              interaction: { intersect: false, mode: 'index' }
+            }
+          });
+        } catch (error) {
+          console.error('Erro ao carregar dados do gráfico:', error);
+        }
+      }
+
+      document.getElementById('toggleChart')?.addEventListener('click', async function () {
+        if (monthlyChart) monthlyChart.destroy();
+        await initChart();
+      });
+
+      initChart();
+    });
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>

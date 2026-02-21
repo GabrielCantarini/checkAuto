@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 p-6">
+  <div class="max-w-xl mx-auto bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+    <h1 class="text-2xl font-bold text-red-400 mb-2">Ocorreu um erro</h1>
+    <p class="text-slate-300 mb-4"><%= message %></p>
+
+    <div class="text-sm text-slate-400">
+      <div><b>Status:</b> <%= status %></div>
+    </div>
+
+    <% if (error && error.stack) { %>
+      <pre class="mt-4 text-xs whitespace-pre-wrap bg-slate-950/60 border border-slate-700 rounded-xl p-4 overflow-auto"><%= error.stack %></pre>
+    <% } %>
+
+    <a href="/painelMotorista" class="inline-block mt-6 px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600">
+      Voltar
+    </a>
+  </div>
+</body>
+</html>

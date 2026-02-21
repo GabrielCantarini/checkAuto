@@ -1,0 +1,386 @@
+<%- include('partials/head') %>
+
+<body class="bg-gray-100">
+<div class="flex h-screen">
+  <%- include('partials/sidebar') %>
+
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-6 py-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-semibold text-gray-800">
+            <i class="fas fa-user-plus mr-2" style="color:#2a9d3f;"></i>
+            Cadastro de Motorista
+          </h1>
+          <p class="text-xs text-gray-400 mt-0.5">Preencha os campos para cadastrar um novo motorista</p>
+        </div>
+        <nav class="text-xs text-gray-400">
+          <a href="/week" class="hover:text-blue-600">Dashboard</a>
+          <span class="mx-1">›</span>
+          <span>Cadastro Motorista</span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-5xl mx-auto">
+
+        <!-- Mensagem -->
+        <% if (typeof message !== 'undefined' && message) { %>
+          <div style="margin-bottom:16px;padding:10px 14px;border-radius:4px;border-left:4px solid <%= message.type === 'success' ? '#22c55e' : '#ef4444' %>;background:<%= message.type === 'success' ? '#f0fdf4' : '#fef2f2' %>;font-size:13px;">
+            <strong style="color:<%= message.type === 'success' ? '#166534' : '#991b1b' %>"><%= message.title %></strong>
+            <span style="color:<%= message.type === 'success' ? '#15803d' : '#b91c1c' %>"> — <%= message.text %></span>
+          </div>
+        <% } %>
+
+        <form id="cadastroMotorista" action="/cad-motorista" method="POST" enctype="multipart/form-data">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+            <!-- ════════════════════════ -->
+            <!-- CARD 1: Dados Pessoais  -->
+            <!-- ════════════════════════ -->
+            <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+              <div class="px-4 py-2 border-b border-gray-100 bg-gray-50">
+                <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                  <i class="fas fa-user mr-1" style="color:#3b82f6;"></i> Dados Pessoais
+                </span>
+              </div>
+
+              <div class="p-4 space-y-4">
+
+                <!-- Foto -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px;">
+                    Foto de Perfil
+                  </label>
+                  <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;">
+                    <img id="preview_img"
+                         style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #e5e7eb;"
+                         src="/img/background/semFoto.jpg" alt="Preview" />
+                    <div>
+                      <input type="file" name="fotoPerfil" onchange="loadFile(event)" accept="image/*"
+                             style="font-size:12px;color:#6b7280;" />
+                      <p style="font-size:11px;color:#9ca3af;margin-top:4px;">PNG, JPG até 5MB</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Nome -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Nome Completo <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="text" id="nome" name="nome" placeholder="Digite o nome completo"
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="50" required class="maisculo">
+                  <p id="erroNome" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>Nome obrigatório.
+                  </p>
+                </div>
+
+                <!-- CNH -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    CNH <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="text" id="cnh" name="cnh" placeholder="Número da CNH"
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="20" required class="maisculo">
+                  <p id="erroCNH" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>CNH obrigatória.
+                  </p>
+                </div>
+
+                <!-- Telefone -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Telefone <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="tel" id="celular" name="celular" placeholder="(00) 00000-0000"
+                         onkeyup="handlePhone(event)"
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="15" required>
+                </div>
+
+                <!-- Filial -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Filial <span style="color:#ef4444;">*</span>
+                  </label>
+                  <select name="filial"
+                          style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;background:#fff;"
+                          required>
+                    <option value="">Selecione a filial</option>
+                    <% for(let i = 1; i <= 18; i++) { %>
+                      <option value="<%= i %>">Filial <%= i %></option>
+                    <% } %>
+                  </select>
+                </div>
+
+                <!-- Cargo -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Função / Cargo <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="text" name="funcaoCargo" placeholder="Ex: Motorista, Entregador..."
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="30" required class="maisculo">
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ════════════════════════ -->
+            <!-- CARD 2: Dados de Acesso -->
+            <!-- ════════════════════════ -->
+            <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+              <div class="px-4 py-2 border-b border-gray-100 bg-gray-50">
+                <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                  <i class="fas fa-key mr-1" style="color:#8b5cf6;"></i> Dados de Acesso
+                </span>
+              </div>
+
+              <div class="p-4 space-y-4">
+
+                <!-- CPF -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    CPF <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00"
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="14" required>
+                  <p id="erroCPF" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>CPF inválido.
+                  </p>
+                </div>
+
+                <!-- Email -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    E-mail <span style="color:#ef4444;">*</span>
+                  </label>
+                  <input type="email" id="email" name="email" placeholder="exemplo@email.com"
+                         style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                         maxlength="50" required>
+                  <p id="erroEmail" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>E-mail inválido.
+                  </p>
+                </div>
+
+                <!-- Tipo de Conta -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Tipo de Conta <span style="color:#ef4444;">*</span>
+                  </label>
+                  <select name="tipoConta"
+                          style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;background:#fff;"
+                          required>
+                    <option value="M">Motorista</option>
+                    <option value="F">Fiscal</option>
+                  </select>
+                </div>
+
+                <!-- Senha -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Senha <span style="color:#ef4444;">*</span>
+                  </label>
+                  <div style="position:relative;">
+                    <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres"
+                           style="width:100%;padding:7px 36px 7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                           maxlength="18" minlength="6" required>
+                    <button type="button" onclick="togglePassword('senha')"
+                            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;">
+                      <i class="fas fa-eye" id="senha-icon"></i>
+                    </button>
+                  </div>
+                  <p id="erroSenha" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>Senha obrigatória (mín. 6 caracteres).
+                  </p>
+                </div>
+
+                <!-- Confirmar Senha -->
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                    Confirmar Senha <span style="color:#ef4444;">*</span>
+                  </label>
+                  <div style="position:relative;">
+                    <input type="password" id="confirmaSenha" name="confirmaSenha" placeholder="Repita a senha"
+                           style="width:100%;padding:7px 36px 7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;"
+                           maxlength="18" minlength="6" required>
+                    <button type="button" onclick="togglePassword('confirmaSenha')"
+                            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;">
+                      <i class="fas fa-eye" id="confirmaSenha-icon"></i>
+                    </button>
+                  </div>
+                  <p id="erroConfirmaSenha" class="hidden" style="font-size:11px;color:#ef4444;margin-top:3px;">
+                    <i class="fas fa-exclamation-circle mr-1"></i>As senhas não conferem.
+                  </p>
+                </div>
+
+                <!-- Força da senha -->
+                <div style="padding:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <span style="font-size:12px;color:#374151;font-weight:600;">Força da senha</span>
+                    <span id="password-strength-text" style="font-size:11px;color:#9ca3af;">Muito fraca</span>
+                  </div>
+                  <div style="background:#e5e7eb;border-radius:999px;height:5px;">
+                    <div id="password-strength-bar" style="height:5px;border-radius:999px;width:0%;background:#ef4444;transition:all .3s;"></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Rodapé -->
+          <div style="margin-top:16px;padding:12px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:4px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12px;color:#9ca3af;">
+              <i class="fas fa-info-circle mr-1" style="color:#3b82f6;"></i>
+              Campos com * são obrigatórios
+            </span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" onclick="resetForm()"
+                      style="padding:7px 16px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:13px;border-radius:4px;cursor:pointer;">
+                <i class="fas fa-undo mr-1"></i> Limpar
+              </button>
+              <button type="submit"
+                      style="padding:7px 20px;background:#2a9d3f;color:#fff;font-size:13px;font-weight:600;border:none;border-radius:4px;cursor:pointer;">
+                <i class="fas fa-user-plus mr-1"></i> Cadastrar Motorista
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loadingScreen" class="hidden" style="position:fixed;inset:0;background:rgba(255,255,255,.92);display:none;align-items:center;justify-content:center;z-index:9999;">
+  <div style="text-align:center;">
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;">
+      <div style="width:10px;height:10px;background:#2a9d3f;border-radius:50%;animation:bounce .6s infinite alternate;"></div>
+      <div style="width:10px;height:10px;background:#2a9d3f;border-radius:50%;animation:bounce .6s .15s infinite alternate;"></div>
+      <div style="width:10px;height:10px;background:#2a9d3f;border-radius:50%;animation:bounce .6s .3s infinite alternate;"></div>
+    </div>
+    <p style="font-size:13px;color:#374151;">Cadastrando motorista...</p>
+  </div>
+</div>
+
+<style>
+  @keyframes bounce { from { transform:translateY(0); } to { transform:translateY(-8px); } }
+  input:focus, select:focus { outline:none; border-color:#2a9d3f !important; box-shadow:0 0 0 2px rgba(42,157,63,.15); }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('cadastroMotorista');
+
+    window.loadFile = function(event) {
+      const file = event.target.files[0];
+      const output = document.getElementById('preview_img');
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => { output.src = e.target.result; };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    window.handlePhone = (event) => {
+      let value = event.target.value.replace(/\D/g, '');
+      if (value.length > 11) value = value.slice(0, 11);
+      if (value.length >= 2) value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+      const digits = value.replace(/\D/g, '');
+      if (digits.length === 11) {
+        value = value.replace(/(\(\d{2}\)\s)(\d{5})(\d{1,4})/, '$1$2-$3');
+      } else {
+        value = value.replace(/(\(\d{2}\)\s)(\d{4})(\d{1,4})/, '$1$2-$3');
+      }
+      event.target.value = value;
+    };
+
+    document.getElementById('cpf').addEventListener('input', function() {
+      let v = this.value.replace(/\D/g, '');
+      if (v.length > 11) v = v.slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2')
+           .replace(/(\d{3})(\d)/, '$1.$2')
+           .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      this.value = v;
+    });
+
+    document.querySelectorAll('.maisculo').forEach(el => {
+      el.addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+    });
+
+    window.togglePassword = function(fieldId) {
+      const field = document.getElementById(fieldId);
+      const icon  = document.getElementById(fieldId + '-icon');
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        field.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    };
+
+    document.getElementById('senha').addEventListener('input', function() {
+      const p = this.value;
+      let strength = 0;
+      if (p.length >= 6)          strength += 20;
+      if (p.length >= 8)          strength += 20;
+      if (/[A-Z]/.test(p))        strength += 20;
+      if (/[0-9]/.test(p))        strength += 20;
+      if (/[^A-Za-z0-9]/.test(p)) strength += 20;
+
+      const bar  = document.getElementById('password-strength-bar');
+      const text = document.getElementById('password-strength-text');
+      bar.style.width = strength + '%';
+
+      if      (strength >= 80) { bar.style.background = '#22c55e'; text.textContent = 'Muito forte'; }
+      else if (strength >= 60) { bar.style.background = '#3b82f6'; text.textContent = 'Forte'; }
+      else if (strength >= 40) { bar.style.background = '#f59e0b'; text.textContent = 'Média'; }
+      else if (strength >= 20) { bar.style.background = '#f97316'; text.textContent = 'Fraca'; }
+      else                     { bar.style.background = '#ef4444'; text.textContent = 'Muito fraca'; }
+    });
+
+    window.resetForm = function() {
+      if (confirm('Limpar todos os campos?')) {
+        form.reset();
+        document.getElementById('preview_img').src = '/img/background/semFoto.jpg';
+        document.getElementById('password-strength-bar').style.width = '0%';
+        document.getElementById('password-strength-text').textContent = 'Muito fraca';
+        document.querySelectorAll('[id^="erro"]').forEach(el => el.classList.add('hidden'));
+      }
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let isValid = true;
+      document.querySelectorAll('[id^="erro"]').forEach(el => el.classList.add('hidden'));
+
+      if (!form.nome.value.trim())                              { document.getElementById('erroNome').classList.remove('hidden');           isValid = false; }
+      if (!form.cnh.value.trim())                               { document.getElementById('erroCNH').classList.remove('hidden');            isValid = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value)){ document.getElementById('erroEmail').classList.remove('hidden');          isValid = false; }
+      if (!form.senha.value || form.senha.value.length < 6)     { document.getElementById('erroSenha').classList.remove('hidden');          isValid = false; }
+      if (form.senha.value !== form.confirmaSenha.value)         { document.getElementById('erroConfirmaSenha').classList.remove('hidden'); isValid = false; }
+      if (form.cpf.value.replace(/\D/g, '').length !== 11)      { document.getElementById('erroCPF').classList.remove('hidden');            isValid = false; }
+
+      if (isValid) {
+        const ls = document.getElementById('loadingScreen');
+        ls.style.display = 'flex'; ls.classList.remove('hidden');
+        setTimeout(() => form.submit(), 500);
+      } else {
+        const first = document.querySelector('[id^="erro"]:not(.hidden)');
+        if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

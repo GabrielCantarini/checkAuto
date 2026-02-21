@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900 flex items-center justify-center">
+    <div class="text-center">
+        <div class="mb-8">
+            <h1 class="text-6xl font-bold text-red-500 mb-4">⚠️</h1>
+            <h2 class="text-4xl font-bold text-white mb-2">Erro <%= status %></h2>
+            <p class="text-xl text-gray-300 mb-8"><%= message %></p>
+        </div>
+
+        <div class="bg-gray-800 bg-opacity-50 border border-gray-700 rounded-lg p-6 max-w-md mx-auto mb-8">
+            <p class="text-gray-400 text-sm font-mono break-words">
+                <%= error.stack %>
+            </p>
+        </div>
+
+        <a href="/" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300">
+            ← Voltar ao Início
+        </a>
+    </div>
+</body>
+</html>
