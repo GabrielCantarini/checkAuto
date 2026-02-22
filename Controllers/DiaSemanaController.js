@@ -2,6 +2,7 @@ const express   = require('express');
 const router    = express.Router();
 const Motorista = require('../Models/Motorista');
 const DiaSemana = require('../Models/DiaSemana');
+const { Op }    = require('sequelize');
 
 const DIAS = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
 
@@ -15,19 +16,51 @@ const DIAS_LABELS = {
   sabado:  'Sáb',
 };
 
+// Helper: monta query string preservando search
+function buildPermissoesDiasRedirect(search) {
+  const s = (search || '').trim();
+  return s ? `/permissoes-dias?search=${encodeURIComponent(s)}` : '/permissoes-dias';
+}
+
 // ─────────────────────────────────────────────
-// GET /permissoes-dias → lista + duas abas no EJS
+// GET /permissoes-dias → lista + duas abas no EJS (com busca)
 // ─────────────────────────────────────────────
 router.get('/permissoes-dias', async (req, res) => {
   try {
-    const [motoristas, diasemanaRows] = await Promise.all([
-      Motorista.findAll({
-        attributes: ['id','nomeCompleto','filial','cargo','tipoConta'],
-        order: [['nomeCompleto','ASC']],
-      }),
-      DiaSemana.findAll(),
-    ]);
+    const search = (req.query.search || '').trim();
 
+    const filters = { search }; // ✅ sempre existe
+
+    // ✅ filtro de busca
+    const whereMotoristas = {};
+    if (search) {
+      whereMotoristas[Op.or] = [
+        { nomeCompleto: { [Op.like]: `%${search}%` } },
+        { filial:       { [Op.like]: `%${search}%` } },
+        { cargo:        { [Op.like]: `%${search}%` } },
+      ];
+    }
+
+    // ✅ total de motoristas SEM filtro (aba todos)
+    const totalMotoristas = await Motorista.count();
+
+    // ✅ motoristas filtrados (aba individual)
+    const motoristas = await Motorista.findAll({
+      where: whereMotoristas,
+      attributes: ['id','nomeCompleto','filial','cargo','tipoConta'],
+      order: [['nomeCompleto','ASC']],
+    });
+
+    // ✅ busca permissões apenas dos motoristas filtrados
+    const idsFiltrados = motoristas.map(m => m.id);
+
+    const diasemanaRows = idsFiltrados.length
+      ? await DiaSemana.findAll({
+          where: { idMotorista: { [Op.in]: idsFiltrados } }
+        })
+      : [];
+
+    // ✅ map para lookup rápido
     const diasemanaMap = {};
     for (const row of diasemanaRows) {
       diasemanaMap[row.idMotorista] = row;
@@ -38,6 +71,8 @@ router.get('/permissoes-dias', async (req, res) => {
       diasemanaMap,
       DIAS,
       DIAS_LABELS,
+      totalMotoristas,     // ✅ sempre existe
+      filters,             // ✅ sempre existe
     });
 
   } catch (err) {
@@ -90,18 +125,16 @@ router.post('/diasemana/salvar/:idMotorista', async (req, res) => {
       data[dia] = req.body[dia] === 'on';
     }
 
-    console.log(`💾 Salvando motorista ${idMotorista}:`, data);
-
     const existing = await DiaSemana.findOne({ where: { idMotorista } });
     if (existing) {
       await existing.update(data);
-      console.log(`✅ Atualizado id: ${existing.id}`);
     } else {
-      const novo = await DiaSemana.create({ idMotorista, ...data });
-      console.log(`✅ Criado id: ${novo.id}`);
+      await DiaSemana.create({ idMotorista, ...data });
     }
 
-    return res.redirect('/permissoes-dias');
+    // ✅ preserva search ao voltar (se vier no form)
+    const backSearch = (req.body.search || req.query.search || '').trim();
+    return res.redirect(buildPermissoesDiasRedirect(backSearch));
 
   } catch (err) {
     console.error('❌ diasemana/salvar:', err);
@@ -119,23 +152,17 @@ router.post('/diasemana/salvar-todos', async (req, res) => {
       data[dia] = req.body[dia] === 'on';
     }
 
-    console.log('💾 Salvando para TODOS:', data);
-
     const motoristas = await Motorista.findAll({ attributes: ['id'] });
 
-    // Para cada motorista: atualiza se existe, cria se não existe
     await Promise.all(
       motoristas.map(async (m) => {
         const existing = await DiaSemana.findOne({ where: { idMotorista: m.id } });
-        if (existing) {
-          return existing.update(data);
-        } else {
-          return DiaSemana.create({ idMotorista: m.id, ...data });
-        }
+        if (existing) return existing.update(data);
+        return DiaSemana.create({ idMotorista: m.id, ...data });
       })
     );
 
-    console.log(`✅ ${motoristas.length} motoristas atualizados`);
+    // ✅ volta pro /permissoes-dias (limpo)
     return res.redirect('/permissoes-dias');
 
   } catch (err) {

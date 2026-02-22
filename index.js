@@ -5,7 +5,6 @@ const session = require('express-session');
 
 const app = express();
 const server = http.createServer(app);
-
 const bodyParser = require('body-parser');
 const porta = 8009;
 const path = require('path');
@@ -36,7 +35,6 @@ const Login = require('./Middleware/Login');
 // =======================================
 const LoginController = require('./Controllers/LoginController');
 const FiscalController = require('./Controllers/FiscalControlller');
-const DetalheController = require('./Controllers/DetalheChecklistController');
 const CadastroMotorista = require('./Controllers/CadastroMotoristaController');
 const RelatorioController = require('./Controllers/RelatorioController');
 const VeiculoController = require('./Controllers/VeiculoController');
@@ -113,7 +111,7 @@ async function syncModels() {
 
     await dbConfig.sync({
       force: false,
-      alter: true //
+      alter: false //
     });
 
     console.log('Todas as tabelas sincronizadas com associações!');
@@ -136,7 +134,6 @@ app.use("/", LogoutController);
 
 // Rotas protegidas (com autenticação)
 app.use("/", Login, FiscalController);
-app.use("/", Login, DetalheController);
 app.use("/", Login, CadastroMotorista);
 app.use("/", Login, RelatorioController); 
 app.use("/", Login, VeiculoController);

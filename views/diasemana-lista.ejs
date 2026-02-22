@@ -7,177 +7,162 @@
   <div class="flex-1 flex flex-col overflow-hidden">
 
     <header class="bg-white border-b border-gray-200 px-6 py-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-base font-semibold text-gray-800">
-            <i class="fas fa-calendar-check mr-2" style="color:#0891b2;"></i>
-            Permissões de Dias da Semana
-          </h1>
-          <p class="text-xs text-gray-400 mt-0.5">
-            Configure quais dias cada motorista pode realizar o checklist
-          </p>
-        </div>
+      <div>
+        <h1 class="text-base font-semibold text-gray-800">
+          <i class="fas fa-calendar-check mr-2" style="color:#0891b2;"></i>
+          Permissões de Dias da Semana
+        </h1>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Configure quais dias cada motorista pode realizar o checklist
+        </p>
       </div>
     </header>
 
-    <main class="flex-1 overflow-y-auto p-6">
-      <div style="max-width:900px;margin:0 auto;">
+    <main class="flex-1 p-6">
+      <div style="max-w-5xl mx-auto">
 
-        <!-- Abas -->
+        <!-- ABAS -->
         <div style="display:flex;border-bottom:2px solid #e5e7eb;margin-bottom:16px;">
-          <button id="tab-btn-individual" onclick="switchTab('individual')" data-active="true" class="tab-btn">
+          <button id="tab-btn-individual" onclick="switchTab('individual')" class="tab-btn">
             <i class="fas fa-user mr-1"></i> Por Motorista
           </button>
-          <button id="tab-btn-todos" onclick="switchTab('todos')" data-active="false" class="tab-btn">
+          <button id="tab-btn-todos" onclick="switchTab('todos')" class="tab-btn">
             <i class="fas fa-users mr-1"></i> Todos Motoristas
           </button>
         </div>
 
-        <!-- ══════════════════════════════ -->
-        <!-- ABA 1 — Por Motorista         -->
-        <!-- ══════════════════════════════ -->
+        <!-- ============================= -->
+        <!-- ABA 1 — POR MOTORISTA        -->
+        <!-- ============================= -->
         <div id="tab-individual" style="display:block;">
-          <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
 
+          <!-- 🔎 BUSCA -->
+          <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden" style="margin-bottom:12px;">
+            <div style="padding:10px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+
+              <form method="GET" action="/permissoes-dias" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input
+                  type="text"
+                  name="search"
+                  value="<%= (typeof filters !== 'undefined' && filters.search) ? filters.search : '' %>"
+                  placeholder="Buscar por nome, filial ou cargo..."
+                  style="padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;width:260px;"
+                />
+
+                <button type="submit"
+                        style="padding:7px 14px;background:#0891b2;color:#fff;border:none;border-radius:4px;font-size:12px;">
+                  Buscar
+                </button>
+
+                <% if (typeof filters !== 'undefined' && filters.search) { %>
+                  <a href="/permissoes-dias"
+                     style="padding:7px 12px;border:1px solid #d1d5db;background:#fff;border-radius:4px;font-size:12px;text-decoration:none;">
+                    Limpar
+                  </a>
+                <% } %>
+              </form>
+            </div>
+
+            <div style="padding:10px 16px;font-size:12px;color:#6b7280;">
+              Mostrando <strong><%= motoristas.length %></strong> motorista(s)
+              <% if (typeof filters !== 'undefined' && filters.search) { %>
+                para "<strong><%= filters.search %></strong>"
+              <% } %>
+            </div>
+          </div>
+
+          <!-- TABELA -->
+          <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
             <div style="padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;">
-              <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
-                <i class="fas fa-list mr-1" style="color:#0891b2;"></i>
-                <%= motoristas.length %> motoristas cadastrados
-              </span>
+              <strong><%= motoristas.length %> motorista(s)</strong>
             </div>
 
             <div style="overflow-x:auto;">
               <table style="width:100%;border-collapse:collapse;font-size:13px;">
                 <thead>
-                  <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                    <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;">
-                      Motorista
-                    </th>
+                  <tr style="background:#f9fafb;">
+                    <th style="padding:8px 12px;text-align:left;">Motorista</th>
                     <% DIAS.forEach(dia => { %>
-                      <th style="padding:8px 8px;text-align:center;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;">
+                      <th style="padding:8px;text-align:center;font-size:11px;">
                         <%= DIAS_LABELS[dia] %>
                       </th>
                     <% }) %>
-                    <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;">
-                      Ações
-                    </th>
+                    <th style="padding:8px;text-align:center;">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <% (motoristas || []).forEach(m => {
+
+                  <% if (!motoristas || motoristas.length === 0) { %>
+                    <tr>
+                      <td colspan="<%= DIAS.length + 2 %>" style="padding:20px;text-align:center;color:#9ca3af;">
+                        Nenhum motorista encontrado.
+                      </td>
+                    </tr>
+                  <% } %>
+
+                  <% motoristas.forEach(m => {
                     const ds = diasemanaMap[m.id] || null;
                   %>
-                    <tr style="border-bottom:1px solid #f3f4f6;"
-                        onmouseover="this.style.background='#f9fafb'"
-                        onmouseout="this.style.background='#fff'">
-
+                    <tr style="border-bottom:1px solid #f3f4f6;">
                       <td style="padding:10px 12px;">
-                        <div style="font-weight:600;color:#111827;font-size:13px;"><%= m.nomeCompleto %></div>
-                        <div style="font-size:11px;color:#9ca3af;"><%= m.filial || '—' %> • <%= m.cargo || '—' %></div>
+                        <strong><%= m.nomeCompleto %></strong><br>
+                        <span style="font-size:11px;color:#9ca3af;">
+                          <%= m.filial || '—' %> • <%= m.cargo || '—' %>
+                        </span>
                       </td>
 
                       <% DIAS.forEach(dia => {
                         const ok = !!(ds && ds[dia]);
                       %>
-                        <td style="padding:10px 8px;text-align:center;">
+                        <td style="padding:8px;text-align:center;">
                           <% if (ok) { %>
-                            <i class="fas fa-check-circle" style="color:#22c55e;font-size:14px;" title="<%= dia %> liberado"></i>
+                            <i class="fas fa-check-circle" style="color:#22c55e;"></i>
                           <% } else { %>
-                            <i class="fas fa-times-circle" style="color:#d1d5db;font-size:14px;" title="<%= dia %> bloqueado"></i>
+                            <i class="fas fa-times-circle" style="color:#d1d5db;"></i>
                           <% } %>
                         </td>
                       <% }) %>
 
-                      <td style="padding:10px 12px;text-align:center;">
+                      <td style="text-align:center;">
                         <a href="/diasemana/editar/<%= m.id %>"
-                           style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:#0891b2;color:#fff;font-size:11px;font-weight:600;border-radius:4px;text-decoration:none;">
-                          <i class="fas fa-edit"></i> Editar
+                           style="padding:4px 10px;background:#0891b2;color:#fff;border-radius:4px;font-size:11px;text-decoration:none;">
+                          Editar
                         </a>
                       </td>
                     </tr>
                   <% }) %>
+
                 </tbody>
               </table>
             </div>
-
           </div>
         </div>
 
-        <!-- ══════════════════════════════ -->
-        <!-- ABA 2 — Todos de Uma Vez      -->
-        <!-- ══════════════════════════════ -->
+        <!-- ============================= -->
+        <!-- ABA 2 — TODOS                -->
+        <!-- ============================= -->
         <div id="tab-todos" style="display:none;">
           <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
 
-            <!-- Aviso -->
-            <div style="padding:10px 16px;background:#fef2f2;border-bottom:1px solid #fecaca;display:flex;align-items:flex-start;gap:8px;">
-              <i class="fas fa-exclamation-triangle" style="color:#ef4444;margin-top:2px;font-size:13px;"></i>
-              <div>
-                <p style="font-size:12px;font-weight:700;color:#b91c1c;margin:0;">Atenção: ação em massa</p>
-                <p style="font-size:12px;color:#dc2626;margin:3px 0 0;">
-                  Esta ação <strong>sobrescreve</strong> as permissões de
-                  <strong>todos os <%= motoristas.length %> motoristas</strong>. Use com cuidado.
-                </p>
-              </div>
+            <div style="padding:10px 16px;background:#fef2f2;border-bottom:1px solid #fecaca;">
+              Afetará <strong><%= totalMotoristas %></strong> motoristas
             </div>
 
             <form action="/diasemana/salvar-todos" method="POST">
               <div style="padding:16px;">
-                <p style="font-size:12px;color:#6b7280;margin:0 0 12px;">
-                  Selecione os dias que <strong>todos</strong> os motoristas poderão realizar o checklist:
-                </p>
-
-                <div style="overflow-x:auto;">
-                  <table style="width:100%;border-collapse:collapse;font-size:13px;">
-                    <thead>
-                      <tr style="background:#f9fafb;">
-                        <% DIAS.forEach(dia => { %>
-                          <th style="border:1px solid #e5e7eb;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;">
-                            <%= DIAS_LABELS[dia] %>
-                          </th>
-                        <% }) %>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <% DIAS.forEach(dia => { %>
-                          <td style="border:1px solid #e5e7eb;padding:14px 6px;text-align:center;">
-                            <input
-                              type="checkbox"
-                              name="<%= dia %>"
-                              value="on"
-                              id="todos_cb_<%= dia %>"
-                              onchange="updateTodosCount()"
-                              style="width:16px;height:16px;accent-color:#0891b2;cursor:pointer;">
-                          </td>
-                        <% }) %>
-                      </tr>
-                      <tr style="background:#f9fafb;">
-                        <% DIAS.forEach(dia => { %>
-                          <td style="border:1px solid #e5e7eb;padding:5px 4px;text-align:center;font-size:11px;color:#6b7280;font-weight:500;">
-                            <%= DIAS_LABELS[dia] %>
-                          </td>
-                        <% }) %>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div style="margin-top:10px;font-size:12px;color:#6b7280;">
-                  Dias selecionados:
-                  <strong id="todosCount" style="color:#0891b2;">0</strong>
-                  de <%= DIAS.length %>
-                </div>
+                <% DIAS.forEach(dia => { %>
+                  <label style="margin-right:12px;font-size:12px;">
+                    <input type="checkbox" name="<%= dia %>" value="on">
+                    <%= DIAS_LABELS[dia] %>
+                  </label>
+                <% }) %>
               </div>
 
-              <div style="padding:10px 16px;border-top:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:12px;color:#9ca3af;">
-                  Afetará <strong style="color:#374151;"><%= motoristas.length %></strong> motoristas
-                </span>
+              <div style="padding:10px 16px;border-top:1px solid #e5e7eb;background:#f9fafb;">
                 <button type="submit"
-                        onclick="return confirm('Confirma aplicar para TODOS os motoristas?')"
-                        style="display:inline-flex;align-items:center;gap:6px;padding:7px 18px;background:#dc2626;color:#fff;font-size:12px;font-weight:600;border:none;border-radius:4px;cursor:pointer;">
-                  <i class="fas fa-save"></i> Aplicar para Todos
+                        onclick="return confirm('Confirma aplicar para TODOS?')"
+                        style="padding:7px 16px;background:#dc2626;color:#fff;border:none;border-radius:4px;">
+                  Aplicar para Todos
                 </button>
               </div>
             </form>
@@ -189,43 +174,12 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-<style>
-  .tab-btn {
-    padding: 7px 18px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #6b7280;
-    background: #fff;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: color .15s;
-    margin-bottom: -2px;
-  }
-  .tab-btn[data-active="true"] {
-    color: #0891b2;
-    font-weight: 700;
-    border-bottom: 2px solid #0891b2;
-  }
-  .tab-btn:hover { color: #374151; }
-  input[type=checkbox]:focus { outline:none; box-shadow:0 0 0 2px rgba(8,145,178,.25); }
-</style>
-
 <script>
-  function switchTab(tab) {
-    document.getElementById('tab-individual').style.display = tab === 'individual' ? 'block' : 'none';
-    document.getElementById('tab-todos').style.display      = tab === 'todos'      ? 'block' : 'none';
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.dataset.active = (btn.id === 'tab-btn-' + tab) ? 'true' : 'false';
-    });
-  }
-
-  function updateTodosCount() {
-    const checked = document.querySelectorAll('#tab-todos input[type=checkbox]:checked').length;
-    document.getElementById('todosCount').textContent = checked;
-  }
+function switchTab(tab) {
+  document.getElementById('tab-individual').style.display = tab === 'individual' ? 'block' : 'none';
+  document.getElementById('tab-todos').style.display = tab === 'todos' ? 'block' : 'none';
+}
 </script>
+
 </body>
 </html>

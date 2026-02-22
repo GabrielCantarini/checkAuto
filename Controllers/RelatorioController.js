@@ -1,743 +1,402 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const { Op } = require('sequelize');
+const { Op } = require("sequelize");
+const ExcelJS = require("exceljs");
+const puppeteer = require("puppeteer");
 
-const Checklist = require('../Models/Checklist');
-const Motorista = require('../Models/Motorista');
-const Veiculo = require('../Models/Veiculo');
+const Checklist = require("../Models/Checklist");
+const DiaSemana = require("../Models/DiaSemana");
+const Veiculo = require("../Models/Veiculo");
+const Motorista = require("../Models/Motorista");
 
+const Login = require("../Middleware/LoginFiscal");
 
-// ✅ middleware genérico (admin / interno)
-const Login = require('../Middleware/Login');
+// ----------------------
+// Helpers (mesmo padrão do seu arquivo)
+// ----------------------
+function setNoCache(res) {
+  if (res.headersSent) return;
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "-1");
+}
 
-// Rota para exibir a página de relatórios
-router.get('/relatorio', Login, async (req, res) => {
-  try {
-    const motoristas = await Motorista.findAll({
-      attributes: ['id', 'nomeCompleto'],
-      order: [['nomeCompleto', 'ASC']]
-    });
-    res.render('relatorio', { motoristas: motoristas || [] });
-  } catch (error) {
-    console.error('❌ Erro ao carregar página de relatório:', error);
-    res.render('relatorio', { motoristas: [] });
-  }
-});
+function parseKm(value) {
+  if (value == null) return null;
+  const cleaned = String(value).trim().replace(/\./g, "").replace(",", ".");
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
 
-// ✅ ROTA DE BUSCA DE MOTORISTAS
-router.get('/api/motoristas/search', Login, async (req, res) => {
-  try {
-    const { q } = req.query;
+function getDiaSemanaKey(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  const map = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
+  return map[d.getDay()];
+}
 
-    if (!q || q.length < 2) return res.json([]);
+function getAutonomia(veiculo, tipoCombustivel, isEstrada) {
+  if (!veiculo) return null;
 
-    const motoristas = await Motorista.findAll({
-      where: { nomeCompleto: { [Op.like]: `%${q}%` } },
-      attributes: ['id', 'nomeCompleto', 'CPF', 'telefone', 'filial'],
-      order: [['nomeCompleto', 'ASC']],
-      limit: 10
-    });
+  const t = String(tipoCombustivel || "").toLowerCase();
+  const estrada = Boolean(isEstrada);
 
-    res.json(motoristas);
-  } catch (error) {
-    console.error('❌ Erro ao buscar motoristas:', error);
-    res.status(500).json({
-      error: 'Erro ao buscar motoristas',
-      details: error.message
-    });
-  }
-});
-
-// ✅ ROTA PARA BUSCAR VEÍCULOS DE UM MOTORISTA
-router.get('/api/motorista/:id/veiculos', Login, async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const veiculos = await Veiculo.findAll({
-      where: { idMotorista: id },
-      attributes: [
-        'id', 'numeroPlaca', 'marcaModelo', 'cor',
-        'autonomiaGasolina', 'autonomiaEtanol', 'autonomiaDiesel', 'autonomiaGas',
-        'tipoCombustivel'
-      ],
-      order: [['numeroPlaca', 'ASC']]
-    });
-
-    res.json(veiculos);
-  } catch (error) {
-    console.error('❌ Erro ao buscar veículos do motorista:', error);
-    res.status(500).json({ error: 'Erro ao buscar veículos' });
-  }
-});
-
-// ✅ ROTA DE TESTE
-router.get('/api/test/motoristas', Login, async (req, res) => {
-  try {
-    const totalMotoristas = await Motorista.count();
-
-    const motoristas = await Motorista.findAll({
-      attributes: ['id', 'nomeCompleto', 'CPF', 'telefone', 'tipoConta'],
-      order: [['nomeCompleto', 'ASC']],
-      limit: 5
-    });
-
-    const testeBusca = await Motorista.findAll({
-      where: { nomeCompleto: { [Op.like]: '%a%' } },
-      attributes: ['id', 'nomeCompleto'],
-      limit: 3
-    });
-
-    res.json({
-      success: true,
-      totalMotoristas,
-      primeiros5: motoristas,
-      testeBusca,
-      usuarioLogado: {
-        nome: req.session.usuario?.nomeCompleto,
-        tipo: req.session.usuario?.tipoConta,
-        id: req.session.usuario?.id
-      }
-    });
-  } catch (error) {
-    console.error('❌ Teste falhou:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-});
-
-// ✅ FUNÇÃO AUXILIAR: média consumo
-function obterMediaConsumoVeiculo(veiculo, tipoCombustivel) {
-  const mediasPadrao = {
-    'gasolina comum': 10.0,
-    'gasolina aditivada': 10.0,
-    'etanol': 8.0,
-    'diesel': 12.0,
-    'diesel s10': 12.0,
-    'gnv': 14.0,
-    'flex': 9.0,
-    'outros': 10.0
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
   };
 
-  const tipo = String(tipoCombustivel || 'outros').toLowerCase().trim();
-  let mediaVeiculo = mediasPadrao[tipo] || 10.0;
+  if (t.includes("etanol")) return num(estrada ? veiculo.autonomiaEtanolEstrada : veiculo.autonomiaEtanol);
+  if (t.includes("gasolina")) return num(estrada ? veiculo.autonomiaGasolinaEstrada : veiculo.autonomiaGasolina);
+  if (t.includes("diesel")) return num(estrada ? veiculo.autonomiaDieselEstrada : veiculo.autonomiaDiesel);
+  if (t === "gas" || t.includes("gnv") || t.includes("gás")) return num(estrada ? veiculo.autonomiaGasEstrada : veiculo.autonomiaGas);
 
-  if (!veiculo) return mediaVeiculo;
+  // fallback pelo tipo do veículo
+  const tv = String(veiculo.tipoCombustivel || "").toLowerCase();
+  if (tv.includes("etanol")) return num(estrada ? veiculo.autonomiaEtanolEstrada : veiculo.autonomiaEtanol);
+  if (tv.includes("gasolina")) return num(estrada ? veiculo.autonomiaGasolinaEstrada : veiculo.autonomiaGasolina);
+  if (tv.includes("diesel")) return num(estrada ? veiculo.autonomiaDieselEstrada : veiculo.autonomiaDiesel);
+  if (tv === "gas" || tv.includes("gnv") || tv.includes("gás")) return num(estrada ? veiculo.autonomiaGasEstrada : veiculo.autonomiaGas);
 
-  switch (tipo) {
-    case 'gasolina comum':
-    case 'gasolina aditivada':
-      mediaVeiculo = veiculo.autonomiaGasolina || mediasPadrao['gasolina comum'];
-      break;
-    case 'etanol':
-      mediaVeiculo = veiculo.autonomiaEtanol || mediasPadrao.etanol;
-      break;
-    case 'diesel':
-    case 'diesel s10':
-      mediaVeiculo = veiculo.autonomiaDiesel || mediasPadrao.diesel;
-      break;
-    case 'gnv':
-      mediaVeiculo = veiculo.autonomiaGas || mediasPadrao.gnv;
-      break;
-    case 'flex':
-      mediaVeiculo = veiculo.autonomiaGasolina || veiculo.autonomiaEtanol || mediasPadrao.flex;
-      break;
-    default:
-      mediaVeiculo =
-        veiculo.autonomiaGasolina ||
-        veiculo.autonomiaEtanol ||
-        veiculo.autonomiaDiesel ||
-        veiculo.autonomiaGas ||
-        mediasPadrao.outros;
-  }
-
-  return parseFloat(mediaVeiculo) || 10.0;
+  return null;
 }
 
-// ✅ ROTA PRINCIPAL - GERAR RELATÓRIO
-router.post('/gerar-relatorio', Login, async (req, res) => {
+function round2(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return null;
+  return Math.round(x * 100) / 100;
+}
+
+function fmtBRL(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "";
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function fmtNum(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "";
+  return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// ----------------------
+// Builder do relatório (local)
+// ----------------------
+async function buildRelatorioChecklist({ idMotorista, idVeiculo = null, dataInicio, dataFim, tipoCombustivel, precoCombustivel }) {
+  if (!idMotorista) throw new Error("idMotorista é obrigatório");
+  if (!dataInicio || !dataFim) throw new Error("dataInicio e dataFim são obrigatórios");
+
+  const preco = Number(precoCombustivel);
+  if (!Number.isFinite(preco) || preco <= 0) throw new Error("precoCombustivel inválido");
+
+  const motorista = await Motorista.findByPk(Number(idMotorista));
+  if (!motorista) throw new Error("Motorista não encontrado");
+
+  const permissoesDias = await DiaSemana.findOne({ where: { idMotorista: Number(idMotorista) } });
+
+  const whereVeiculo = { idMotorista: Number(idMotorista) };
+  if (idVeiculo) whereVeiculo.id = Number(idVeiculo);
+
+  const veiculo = await Veiculo.findOne({ where: whereVeiculo });
+  if (!veiculo) throw new Error("Veículo não encontrado para esse motorista (ou filtro)");
+
+  const checklists = await Checklist.findAll({
+    where: {
+      idMotorista: Number(idMotorista),
+      idVeiculo: veiculo.id,
+      dataChecklist: { [Op.between]: [dataInicio, dataFim] }
+    },
+    order: [["dataChecklist", "ASC"], ["id", "ASC"]],
+  });
+
+  let linhas = [];
+  let lastKm = null;
+
+  for (const c of checklists) {
+    const data = c.dataChecklist;
+    const diaSemana = getDiaSemanaKey(data);
+
+    if (permissoesDias) {
+      const permitido = Boolean(permissoesDias[diaSemana]);
+      if (!permitido) continue;
+    }
+
+    const kmAtual = parseKm(c.kilometragem);
+
+    if (kmAtual == null) {
+      linhas.push({
+        data,
+        diaSemana,
+        km: null,
+        kmAnterior: lastKm,
+        kmRodado: null,
+        estrada: Boolean(c.estrada),
+        cidade: Boolean(c.cidade),
+        autonomiaUsada: null,
+        litrosEstimados: null,
+        custoEstimado: null,
+        observacao: c.observacao || null
+      });
+      continue;
+    }
+
+    const kmAnterior = lastKm;
+    let kmRodado = null;
+
+    if (kmAnterior != null) {
+      kmRodado = kmAtual - kmAnterior;
+      if (!Number.isFinite(kmRodado) || kmRodado < 0) kmRodado = null;
+    }
+
+    const autonomia = kmRodado != null ? getAutonomia(veiculo, tipoCombustivel, c.estrada) : null;
+    const litros = (kmRodado != null && autonomia != null) ? (kmRodado / autonomia) : null;
+    const custo = (litros != null) ? (litros * preco) : null;
+
+    linhas.push({
+      data,
+      diaSemana,
+      km: kmAtual,
+      kmAnterior,
+      kmRodado: kmRodado != null ? round2(kmRodado) : null,
+      estrada: Boolean(c.estrada),
+      cidade: Boolean(c.cidade),
+      autonomiaUsada: autonomia != null ? round2(autonomia) : null,
+      litrosEstimados: litros != null ? round2(litros) : null,
+      custoEstimado: custo != null ? round2(custo) : null,
+      observacao: c.observacao || null
+    });
+
+    lastKm = kmAtual;
+  }
+
+  const totais = linhas.reduce(
+    (acc, l) => {
+      if (l.kmRodado != null) acc.kmRodado += Number(l.kmRodado);
+      if (l.litrosEstimados != null) acc.litrosEstimados += Number(l.litrosEstimados);
+      if (l.custoEstimado != null) acc.custoEstimado += Number(l.custoEstimado);
+      if (l.kmRodado != null) acc.diasConsiderados += 1;
+      return acc;
+    },
+    { kmRodado: 0, litrosEstimados: 0, custoEstimado: 0, diasConsiderados: 0 }
+  );
+
+  totais.kmRodado = round2(totais.kmRodado);
+  totais.litrosEstimados = round2(totais.litrosEstimados);
+  totais.custoEstimado = round2(totais.custoEstimado);
+
+  return {
+    filtros: { idMotorista: Number(idMotorista), idVeiculo: veiculo.id, dataInicio, dataFim, tipoCombustivel, precoCombustivel: preco },
+    motorista: { id: motorista.id, nomeCompleto: motorista.nomeCompleto, CPF: motorista.CPF, filial: motorista.filial },
+    veiculo: { id: veiculo.id, numeroPlaca: veiculo.numeroPlaca, tipoCombustivelVeiculo: veiculo.tipoCombustivel, marcaModelo: veiculo.marcaModelo },
+    permissoesDias: permissoesDias ? {
+      domingo: permissoesDias.domingo,
+      segunda: permissoesDias.segunda,
+      terca: permissoesDias.terca,
+      quarta: permissoesDias.quarta,
+      quinta: permissoesDias.quinta,
+      sexta: permissoesDias.sexta,
+      sabado: permissoesDias.sabado
+    } : null,
+    linhas,
+    totais
+  };
+}
+
+// ----------------------
+// GET: Página do relatório
+// ----------------------
+router.get("/relatorios/checklist", Login, async (req, res) => {
   try {
-    const { mesAno, motoristaId, formato, precoCombustivel, tipoCombustivel } = req.body;
+    setNoCache(res);
 
-    if (!mesAno) return res.status(400).json({ error: 'Mês/Ano é obrigatório' });
-
-    const precoCombustivelFloat = parseFloat(String(precoCombustivel).replace(',', '.'));
-    if (!precoCombustivelFloat || precoCombustivelFloat <= 0) {
-      return res.status(400).json({ error: 'Preço do combustível deve ser um número positivo.' });
-    }
-
-    if (!tipoCombustivel || tipoCombustivel === '') {
-      return res.status(400).json({ error: 'Tipo de combustível é obrigatório.' });
-    }
-
-    const [ano, mes] = mesAno.split('-');
-    const anoInt = parseInt(ano, 10);
-    const mesInt = parseInt(mes, 10);
-
-    const primeiroDiaMes = new Date(anoInt, mesInt - 1, 1);
-    const ultimoDiaMes = new Date(anoInt, mesInt, 0);
-    ultimoDiaMes.setHours(23, 59, 59, 999);
-
-    // 🔍 busca estendida pra ciclos que cruzam mês
-    const inicioEstendido = new Date(primeiroDiaMes);
-    inicioEstendido.setDate(inicioEstendido.getDate() - 7);
-
-    const fimEstendido = new Date(ultimoDiaMes);
-    fimEstendido.setDate(fimEstendido.getDate() + 7);
-    fimEstendido.setHours(23, 59, 59, 999);
-
-    const whereChecklist = {
-      [Op.or]: [
-        { friday: { [Op.and]: [{ [Op.not]: null }, { [Op.between]: [inicioEstendido, fimEstendido] }] } },
-        { saturday: { [Op.and]: [{ [Op.not]: null }, { [Op.between]: [inicioEstendido, fimEstendido] }] } },
-        { monday: { [Op.and]: [{ [Op.not]: null }, { [Op.between]: [inicioEstendido, fimEstendido] }] } }
-      ]
-    };
-
-    const todosChecklists = await Checklist.findAll({
-      where: whereChecklist,
-      include: [
-        {
-          model: Motorista,
-          as: 'motorista',
-          attributes: ['id', 'nomeCompleto', 'CPF', 'telefone', 'filial']
-        },
-        {
-          model: Veiculo,
-          as: 'veiculo',
-          attributes: [
-            'id', 'numeroPlaca', 'marcaModelo', 'cor',
-            'autonomiaGasolina', 'autonomiaEtanol', 'autonomiaDiesel', 'autonomiaGas',
-            'tipoCombustivel'
-          ]
-        }
-      ],
-      order: [['id', 'ASC']]
+    const motoristas = await Motorista.findAll({
+      attributes: ["id", "nomeCompleto", "filial"],
+      order: [["nomeCompleto", "ASC"]],
     });
 
-    let checklistsFiltrados = todosChecklists;
-
-    if (motoristaId && motoristaId !== 'todos') {
-      checklistsFiltrados = todosChecklists.filter(c => String(c.idMotorista) === String(motoristaId));
-    }
-
-    // 🔽 agora filtra de verdade pelo mês (inicio/fim dentro do mês OU cruzando)
-    checklistsFiltrados = checklistsFiltrados.filter(checklist => {
-      const friday = checklist.friday ? new Date(checklist.friday) : null;
-      const saturday = checklist.saturday ? new Date(checklist.saturday) : null;
-      const monday = checklist.monday ? new Date(checklist.monday) : null;
-
-      const inicioData = friday || saturday;
-      const fimData = monday;
-
-      if (inicioData && inicioData >= primeiroDiaMes && inicioData <= ultimoDiaMes) return true;
-      if (fimData && fimData >= primeiroDiaMes && fimData <= ultimoDiaMes) return true;
-      if (inicioData && fimData && inicioData < primeiroDiaMes && fimData > ultimoDiaMes) return true;
-
-      return false;
+    return res.render("relatorioChecklist", {
+      motoristas,
+      relatorio: null,
+      message: null
     });
-
-    if (checklistsFiltrados.length === 0) {
-      return res.status(404).json({ error: 'Nenhum checklist encontrado para o período selecionado' });
-    }
-
-    const checklistIds = checklistsFiltrados.map(c => c.id);
-
-    const [abastecimentosSexta, abastecimentosSegunda] = await Promise.all([
-      Checklist.findAll({ where: { idChecklist: { [Op.in]: checklistIds } } }),
-      Checklist.findAll({ where: { idChecklist: { [Op.in]: checklistIds } } })
-    ]);
-
-    const dadosRelatorio = processarDadosComMediaAutomatica(
-      checklistsFiltrados,
-      abastecimentosSexta,
-      abastecimentosSegunda,
-      precoCombustivelFloat,
-      tipoCombustivel,
-      primeiroDiaMes,
-      ultimoDiaMes
-    );
-
-    const completos = dadosRelatorio.filter(item => item.isCompleto);
-    const parciais = dadosRelatorio.filter(item => item.isParcial);
-
-    const totalKmRodadosReport = dadosRelatorio.reduce((acc, item) => acc + item.kmRodadosFimDeSemana, 0);
-    const totalLitrosAbastecidosReport = dadosRelatorio.reduce((acc, item) => acc + item.totalLitrosAbastecidos, 0);
-
-    const overallConsumoMedioReport =
-      (totalLitrosAbastecidosReport > 0 && totalKmRodadosReport > 0)
-        ? totalKmRodadosReport / totalLitrosAbastecidosReport
-        : 0;
-
-    const totalCustoCalculadoReport = dadosRelatorio.reduce((acc, item) => acc + item.custoTotalCalculado, 0);
-
-    const mediaConsumoPadraoGeral =
-      dadosRelatorio.length > 0
-        ? dadosRelatorio.reduce((acc, item) => acc + item.mediaConsumoPadrao, 0) / dadosRelatorio.length
-        : 10.0;
-
-    switch (formato) {
-      case 'pdf':
-        return await gerarPDFSeguro(
-          res,
-          dadosRelatorio,
-          mesAno,
-          precoCombustivelFloat,
-          tipoCombustivel,
-          totalKmRodadosReport,
-          totalLitrosAbastecidosReport,
-          overallConsumoMedioReport,
-          totalCustoCalculadoReport,
-          mediaConsumoPadraoGeral
-        );
-      case 'excel':
-        return await gerarExcelSeguro(
-          res,
-          dadosRelatorio,
-          mesAno,
-          precoCombustivelFloat,
-          tipoCombustivel,
-          totalKmRodadosReport,
-          totalLitrosAbastecidosReport,
-          overallConsumoMedioReport,
-          totalCustoCalculadoReport,
-          mediaConsumoPadraoGeral
-        );
-      case 'visualizar':
-        return res.render('relatorio-view', {
-          dados: dadosRelatorio,
-          mesAno,
-          precoCombustivel: precoCombustivelFloat,
-          tipoCombustivel,
-          mediaConsumoPadrao: mediaConsumoPadraoGeral,
-          totalRegistros: dadosRelatorio.length,
-          totalCompletos: completos.length,
-          totalParciais: parciais.length,
-          totalDesconto: totalCustoCalculadoReport,
-          totalKmRodadosReport,
-          totalLitrosAbastecidosReport,
-          overallConsumoMedioReport
-        });
-      default:
-        return res.status(400).json({ error: 'Formato inválido' });
-    }
-  } catch (error) {
-    console.error('❌ Erro ao gerar relatório:', error);
-    res.status(500).json({
-      error: 'Erro interno do servidor',
-      details: error.message
-    });
+  } catch (err) {
+    console.error("❌ /relatorios/checklist:", err);
+    return res.status(500).send("Erro ao carregar a página do relatório.");
   }
 });
 
-// ✅ PROCESSAMENTO
-function processarDadosComMediaAutomatica(
-  checklists,
-  abastecimentosSexta,
-  abastecimentosSegunda,
-  precoCombustivel,
-  tipoCombustivel,
-  primeiroDiaMes,
-  ultimoDiaMes
-) {
-  const mapAbastSexta = {};
-  const mapAbastSegunda = {};
-
-  abastecimentosSexta.forEach(abast => { mapAbastSexta[abast.idChecklist] = abast; });
-  abastecimentosSegunda.forEach(abast => { mapAbastSegunda[abast.idChecklist] = abast; });
-
-  return checklists.map(checklist => {
-    const abastSexta = mapAbastSexta[checklist.id] || null;
-    const abastSegunda = mapAbastSegunda[checklist.id] || null;
-
-    const friday = checklist.friday ? new Date(checklist.friday) : null;
-    const saturday = checklist.saturday ? new Date(checklist.saturday) : null;
-    const monday = checklist.monday ? new Date(checklist.monday) : null;
-
-    const inicioData = friday || saturday;
-    const fimData = monday;
-
-    let pertenceAoPeriodo = false;
-    let motivoPertencimento = '';
-
-    if (inicioData && inicioData >= primeiroDiaMes && inicioData <= ultimoDiaMes) {
-      pertenceAoPeriodo = true;
-      motivoPertencimento = 'Início no período';
-    } else if (fimData && fimData >= primeiroDiaMes && fimData <= ultimoDiaMes) {
-      pertenceAoPeriodo = true;
-      motivoPertencimento = 'Fim no período';
-    } else if (inicioData && fimData && inicioData < primeiroDiaMes && fimData > ultimoDiaMes) {
-      pertenceAoPeriodo = true;
-      motivoPertencimento = 'Cruza todo o período';
-    }
-
-    const temInicio = !!inicioData;
-    const temFim = !!fimData;
-    const temAbastInicio = !!abastSexta;
-    const temAbastFim = !!abastSegunda;
-
-    const isCompleto = temInicio && temFim && temAbastInicio && temAbastFim && pertenceAoPeriodo;
-    const isParcial =
-      pertenceAoPeriodo &&
-      ((temInicio && !temFim) || (!temInicio && temFim) || (temInicio && temFim && (!temAbastInicio || !temAbastFim)));
-
-    const mediaConsumoPadrao = obterMediaConsumoVeiculo(checklist.veiculo, tipoCombustivel);
-
-    const kmInicial = abastSexta ? (parseFloat(abastSexta.kilometragem) || 0) : 0;
-
-    // ✅ CORREÇÃO: segunda prefere kmAtual
-    const kmFinal = abastSegunda
-      ? (parseFloat(abastSegunda.kmAtual) || parseFloat(abastSegunda.kilometragem) || 0)
-      : 0;
-
-    const kmRodadosFimDeSemana = (isCompleto && kmFinal > kmInicial) ? (kmFinal - kmInicial) : 0;
-
-    // ✅ AGORA usa valorTotal (que você passou a gravar)
-    const valorSexta = abastSexta?.valorTotal != null ? (parseFloat(abastSexta.valorTotal) || 0) : 0;
-    const valorSegunda = abastSegunda?.valorTotal != null ? (parseFloat(abastSegunda.valorTotal) || 0) : 0;
-    const totalCombustivelGasto = valorSexta + valorSegunda;
-
-    const litrosAbastecidosSexta = (valorSexta > 0 && precoCombustivel > 0) ? valorSexta / precoCombustivel : 0;
-    const litrosAbastecidosSegunda = (valorSegunda > 0 && precoCombustivel > 0) ? valorSegunda / precoCombustivel : 0;
-    const totalLitrosAbastecidos = litrosAbastecidosSexta + litrosAbastecidosSegunda;
-
-    const consumoMedioKmPorLitro =
-      (totalLitrosAbastecidos > 0 && kmRodadosFimDeSemana > 0)
-        ? kmRodadosFimDeSemana / totalLitrosAbastecidos
-        : 0;
-
-    const litrosEsperados = (kmRodadosFimDeSemana > 0 && mediaConsumoPadrao > 0)
-      ? (kmRodadosFimDeSemana / mediaConsumoPadrao)
-      : 0;
-
-    const custoTotalCalculado = litrosEsperados * precoCombustivel;
-
-    let performanceConsumo = 'N/A';
-    let performanceIcon = '';
-    let performanceColor = '';
-
-    if (isCompleto && consumoMedioKmPorLitro > 0 && mediaConsumoPadrao > 0) {
-      const diferenca = consumoMedioKmPorLitro - mediaConsumoPadrao;
-      const percentual = (diferenca / mediaConsumoPadrao) * 100;
-
-      if (percentual >= 0) {
-        performanceConsumo = `+${percentual.toFixed(1)}% (melhor)`;
-        performanceIcon = 'fas fa-arrow-up';
-        performanceColor = 'text-green-600';
-      } else {
-        performanceConsumo = `${percentual.toFixed(1)}% (pior)`;
-        performanceIcon = 'fas fa-arrow-down';
-        performanceColor = 'text-red-600';
-      }
-    }
-
-    const formatarData = (data) => {
-      if (!data) return '-';
-      return new Date(data).toLocaleDateString('pt-BR');
-    };
-
-    const tipoInicio = friday ? 'Sexta-feira' : saturday ? 'Sábado' : '-';
-
-    return {
-      id: checklist.id,
-      motorista: checklist.motorista?.nomeCompleto || 'N/A',
-      cpf: checklist.motorista?.CPF || 'N/A',
-      telefone: checklist.motorista?.telefone || 'N/A',
-      filial: checklist.motorista?.filial || 'N/A',
-      veiculo: `${checklist.veiculo?.marcaModelo || 'N/A'} (${checklist.veiculo?.numeroPlaca || 'N/A'})`,
-      cor: checklist.veiculo?.cor || 'N/A',
-
-      dataInicio: formatarData(inicioData),
-      tipoInicio,
-      dataFim: formatarData(monday),
-
-      kmInicial,
-      kmFinal,
-      kmRodadosFimDeSemana,
-
-      valorCombustivelSexta: valorSexta,
-      valorCombustivelSegunda: valorSegunda,
-      totalCombustivelGasto,
-
-      precoCombustivelRelatorio: precoCombustivel,
-      tipoCombustivelRelatorio: tipoCombustivel,
-
-      mediaConsumoPadrao,
-      litrosEsperados,
-      custoTotalCalculado,
-
-      totalLitrosAbastecidos,
-      consumoMedioKmPorLitro,
-
-      performanceConsumo,
-      performanceIcon,
-      performanceColor,
-
-      statusGeral: isCompleto ? 'Completo' : isParcial ? 'Parcial' : 'Incompleto',
-      checklistCompleto: isCompleto,
-      isParcial,
-      isCompleto,
-
-      temChecklist: temAbastInicio,
-      temChecklist: temAbastFim,
-
-      pertenceAoPeriodo,
-      motivoPertencimento,
-
-      observacoes: [abastSexta?.observacao, abastSegunda?.observacao].filter(Boolean).join('; ') || 'Nenhuma observação'
-    };
-  });
-}
-
-// ==============================
-// PDF / EXCEL / HTML (mantive do seu código)
-// ==============================
-
-async function gerarPDFSeguro(res, dados, mesAno, precoCombustivel, tipoCombustivel, totalKmRodadosReport, totalLitrosAbastecidosReport, overallConsumoMedioReport, totalCustoCalculadoReport, mediaConsumoPadraoGeral) {
+// ----------------------
+// GET: API veículos do motorista (para o select)
+// ----------------------
+router.get("/api/motoristas/:idMotorista/veiculos", Login, async (req, res) => {
   try {
-    let PDFDocument;
-    try {
-      PDFDocument = require('pdfkit');
-    } catch (error) {
-      throw new Error('PDFKit não está instalado. Execute: npm install pdfkit');
-    }
+    setNoCache(res);
 
-    const doc = new PDFDocument({
-      layout: 'landscape',
-      margin: 50
+    const { idMotorista } = req.params;
+    const veiculos = await Veiculo.findAll({
+      where: { idMotorista: Number(idMotorista) },
+      attributes: ["id", "numeroPlaca", "marcaModelo"],
+      order: [["numeroPlaca", "ASC"]],
     });
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename=relatorio-${mesAno}.pdf`);
-    doc.pipe(res);
+    return res.json({ ok: true, veiculos });
+  } catch (err) {
+    console.error("❌ /api/motoristas/:id/veiculos:", err);
+    return res.status(500).json({ ok: false, error: "Erro ao buscar veículos." });
+  }
+});
 
-    doc.fontSize(16).text('Relatório Mensal de Checklists', 50, 50);
-    doc.fontSize(12).text(`Período: ${mesAno}`, 50, 75);
-    doc.fontSize(10).text(`Preço Combustível: R$ ${precoCombustivel.toFixed(2)} (${tipoCombustivel})`, 50, 90);
-    doc.fontSize(10).text(`Média Padrão Geral: ${mediaConsumoPadraoGeral.toFixed(2)} Km/L`, 50, 105);
-    doc.fontSize(10).text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 50, 120);
+// ----------------------
+// GET: API gerar relatório (JSON)
+// ----------------------
+router.get("/api/relatorios/checklist", Login, async (req, res) => {
+  try {
+    setNoCache(res);
 
-    const totalCompletos = dados.filter(d => d.isCompleto).length;
-    const totalParciais = dados.filter(d => d.isParcial).length;
+    const { idMotorista, idVeiculo, dataInicio, dataFim, tipoCombustivel, precoCombustivel } = req.query;
 
-    doc.text(`Total: ${dados.length} | Completos: ${totalCompletos} | Parciais: ${totalParciais}`, 50, 140);
-    doc.text(`KM Total: ${totalKmRodadosReport.toFixed(2)} km | Litros: ${totalLitrosAbastecidosReport.toFixed(2)} L | Média Geral: ${overallConsumoMedioReport.toFixed(2)} Km/L`, 50, 155);
-    doc.text(`Custo Total Calculado: R$ ${totalCustoCalculadoReport.toFixed(2)}`, 50, 170);
-
-    let y = 195;
-    doc.fontSize(7).font('Helvetica-Bold');
-    doc.text('Motorista', 20, y, { width: 70 });
-    doc.text('Veículo', 95, y, { width: 80 });
-    doc.text('Status', 180, y, { width: 50 });
-    doc.text('KM Rodados', 235, y, { width: 50 });
-    doc.text('Média Veículo', 290, y, { width: 55 });
-    doc.text('Consumo Real', 350, y, { width: 55 });
-    doc.text('Performance', 410, y, { width: 60 });
-    doc.text('Custo Calc.', 475, y, { width: 50 });
-    doc.text('Valor Gasto', 530, y, { width: 55 });
-    doc.text('Observações', 590, y, { width: 150 });
-    doc.font('Helvetica');
-    y += 15;
-
-    dados.forEach((item) => {
-      if (y > doc.page.height - 70) {
-        doc.addPage();
-        y = 50;
-        doc.fontSize(7).font('Helvetica-Bold');
-        doc.text('Motorista', 20, y, { width: 70 });
-        doc.text('Veículo', 95, y, { width: 80 });
-        doc.text('Status', 180, y, { width: 50 });
-        doc.text('KM Rodados', 235, y, { width: 50 });
-        doc.text('Média Veículo', 290, y, { width: 55 });
-        doc.text('Consumo Real', 350, y, { width: 55 });
-        doc.text('Performance', 410, y, { width: 60 });
-        doc.text('Custo Calc.', 475, y, { width: 50 });
-        doc.text('Valor Gasto', 530, y, { width: 55 });
-        doc.text('Observações', 590, y, { width: 150 });
-        doc.font('Helvetica');
-        y += 15;
-      }
-
-      doc.fontSize(6);
-      doc.text(item.motorista, 20, y, { width: 70 });
-      doc.text(item.veiculo, 95, y, { width: 80 });
-      doc.text(item.statusGeral, 180, y, { width: 50 });
-      doc.text(item.kmRodadosFimDeSemana.toFixed(2), 235, y, { width: 50 });
-      doc.text(`${item.mediaConsumoPadrao.toFixed(1)} Km/L`, 290, y, { width: 55 });
-      doc.text(`${item.consumoMedioKmPorLitro.toFixed(1)} Km/L`, 350, y, { width: 55 });
-      doc.text(item.performanceConsumo, 410, y, { width: 60 });
-      doc.text(`R$ ${item.custoTotalCalculado.toFixed(2)}`, 475, y, { width: 50 });
-      doc.text(`R$ ${item.totalCombustivelGasto.toFixed(2)}`, 530, y, { width: 55 });
-      doc.text(item.observacoes.substring(0, 30) + (item.observacoes.length > 30 ? '...' : ''), 590, y, { width: 150 });
-      y += 10;
+    const relatorio = await buildRelatorioChecklist({
+      idMotorista,
+      idVeiculo: idVeiculo ? Number(idVeiculo) : null,
+      dataInicio,
+      dataFim,
+      tipoCombustivel,
+      precoCombustivel
     });
 
-    doc.end();
-  } catch (error) {
-    console.error('❌ Erro ao gerar PDF:', error.message);
-    const html = gerarHTMLSimples(dados, mesAno, precoCombustivel, tipoCombustivel, totalKmRodadosReport, totalLitrosAbastecidosReport, overallConsumoMedioReport, totalCustoCalculadoReport, mediaConsumoPadraoGeral);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=relatorio-${mesAno}.html`);
-    res.send(html);
+    return res.json({ ok: true, relatorio });
+  } catch (err) {
+    console.error("❌ /api/relatorios/checklist:", err);
+    return res.status(400).json({ ok: false, error: err.message || "Erro ao gerar relatório." });
   }
-}
+});
 
-async function gerarExcelSeguro(res, dados, mesAno, precoCombustivel, tipoCombustivel, totalKmRodadosReport, totalLitrosAbastecidosReport, overallConsumoMedioReport, totalCustoCalculadoReport, mediaConsumoPadraoGeral) {
+// ----------------------
+// GET: Export Excel
+// ----------------------
+router.get("/relatorios/checklist/excel", Login, async (req, res) => {
   try {
-    let XLSX;
-    try {
-      XLSX = require('xlsx');
-    } catch (error) {
-      throw new Error('XLSX não está instalado. Execute: npm install xlsx');
+    setNoCache(res);
+
+    const { idMotorista, idVeiculo, dataInicio, dataFim, tipoCombustivel, precoCombustivel } = req.query;
+
+    const relatorio = await buildRelatorioChecklist({
+      idMotorista,
+      idVeiculo: idVeiculo ? Number(idVeiculo) : null,
+      dataInicio,
+      dataFim,
+      tipoCombustivel,
+      precoCombustivel
+    });
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Relatório");
+
+    ws.addRow(["RELATÓRIO CHECKLIST - KM / CONSUMO"]);
+    ws.addRow([]);
+    ws.addRow(["Motorista", relatorio.motorista.nomeCompleto]);
+    ws.addRow(["Veículo", `${relatorio.veiculo.numeroPlaca} - ${relatorio.veiculo.marcaModelo || ""}`]);
+    ws.addRow(["Período", `${relatorio.filtros.dataInicio} até ${relatorio.filtros.dataFim}`]);
+    ws.addRow(["Combustível (input)", relatorio.filtros.tipoCombustivel]);
+    ws.addRow(["Preço combustível", relatorio.filtros.precoCombustivel]);
+    ws.addRow([]);
+
+    ws.addRow([
+      "Data", "Dia", "KM", "KM Anterior", "KM Rodado",
+      "Estrada", "Cidade", "Autonomia", "Litros Est.", "Custo Est.", "Obs"
+    ]);
+
+    for (const l of relatorio.linhas) {
+      ws.addRow([
+        l.data,
+        l.diaSemana,
+        l.km ?? "",
+        l.kmAnterior ?? "",
+        l.kmRodado ?? "",
+        l.estrada ? "Sim" : "Não",
+        l.cidade ? "Sim" : "Não",
+        l.autonomiaUsada ?? "",
+        l.litrosEstimados ?? "",
+        l.custoEstimado ?? "",
+        l.observacao ?? ""
+      ]);
     }
 
-    const infoRow = [
-      ['Relatório Mensal de Checklists'],
-      [`Período: ${mesAno}`],
-      [`Preço Combustível: R$ ${precoCombustivel.toFixed(2)} (${tipoCombustivel})`],
-      [`Média Padrão Geral: ${mediaConsumoPadraoGeral.toFixed(2)} Km/L`],
-      [`Gerado em: ${new Date().toLocaleString('pt-BR')}`],
-      [],
-      ['Resumo Geral:'],
-      [`Total Registros: ${dados.length}`],
-      [`Checklists Completos: ${dados.filter(d => d.isCompleto).length}`],
-      [`Checklists Parciais: ${dados.filter(d => d.isParcial).length}`],
-      [`KM Rodados Total: ${totalKmRodadosReport.toFixed(2)} km`],
-      [`Litros Consumidos Total: ${totalLitrosAbastecidosReport.toFixed(2)} L`],
-      [`Média de Consumo Geral: ${overallConsumoMedioReport.toFixed(2)} Km/L`],
-      [`Custo Total Calculado: R$ ${totalCustoCalculadoReport.toFixed(2)}`],
-      []
-    ];
+    ws.addRow([]);
+    ws.addRow(["Totais"]);
+    ws.addRow(["KM Rodado", relatorio.totais.kmRodado]);
+    ws.addRow(["Litros Est.", relatorio.totais.litrosEstimados]);
+    ws.addRow(["Custo Est.", relatorio.totais.custoEstimado]);
 
-    const dadosExcel = dados.map((item, index) => ({
-      'Nº': index + 1,
-      'Motorista': item.motorista,
-      'CPF': item.cpf,
-      'Telefone': item.telefone,
-      'Filial': item.filial,
-      'Veículo': item.veiculo,
-      'Cor': item.cor,
-      'Status Geral': item.statusGeral,
-      'Data Início': item.dataInicio,
-      'Tipo Início': item.tipoInicio,
-      'Data Fim': item.dataFim,
-      'KM Inicial': item.kmInicial.toFixed(2),
-      'KM Final': item.kmFinal.toFixed(2),
-      'KM Rodados': item.kmRodadosFimDeSemana.toFixed(2),
-      'Média Veículo (Km/L)': item.mediaConsumoPadrao.toFixed(2),
-      'Litros Esperados': item.litrosEsperados.toFixed(2),
-      'Litros Abastecidos': item.totalLitrosAbastecidos.toFixed(2),
-      'Consumo Real (Km/L)': item.consumoMedioKmPorLitro.toFixed(2),
-      'Performance': item.performanceConsumo,
-      'Valor Sexta (R$)': item.valorCombustivelSexta.toFixed(2),
-      'Valor Segunda (R$)': item.valorCombustivelSegunda.toFixed(2),
-      'Total Gasto (R$)': item.totalCombustivelGasto.toFixed(2),
-      'Preço Combustível (R$)': item.precoCombustivelRelatorio.toFixed(2),
-      'Tipo Combustível': item.tipoCombustivelRelatorio,
-      'Custo Calculado (R$)': item.custoTotalCalculado.toFixed(2),
-      'Motivo Pertencimento': item.motivoPertencimento,
-      'Observações': item.observacoes
-    }));
+    ws.getRow(1).font = { bold: true, size: 14 };
+    ws.getRow(10).font = { bold: true };
+    ws.columns.forEach((c) => (c.width = 18));
 
-    const ws = XLSX.utils.aoa_to_sheet(infoRow);
-    XLSX.utils.sheet_add_json(ws, dadosExcel, { origin: -1, skipHeader: false });
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="relatorio_checklist_${relatorio.motorista.id}_${dataInicio}_${dataFim}.xlsx"`
+    );
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
-
-    const buffer = XLSX.write(wb, { bookType: 'xlsx', type: 'buffer' });
-
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=relatorio-${mesAno}.xlsx`);
-    res.send(buffer);
-  } catch (error) {
-    console.error('❌ Erro ao gerar Excel:', error.message);
-
-    const csvHeader = 'Motorista,Veículo,Status,KM Rodados,Média Veículo,Consumo Real,Performance,Custo Calculado,Total Gasto\n';
-    const csvData = dados.map(item =>
-      `"${item.motorista}","${item.veiculo}","${item.statusGeral}",${item.kmRodadosFimDeSemana.toFixed(2)},${item.mediaConsumoPadrao.toFixed(2)},${item.consumoMedioKmPorLitro.toFixed(2)},"${item.performanceConsumo}",${item.custoTotalCalculado.toFixed(2)},${item.totalCombustivelGasto.toFixed(2)}`
-    ).join('\n');
-
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=relatorio-${mesAno}.csv`);
-    res.send(csvHeader + csvData);
+    await wb.xlsx.write(res);
+    return res.end();
+  } catch (err) {
+    console.error("❌ excel relatorio checklist:", err);
+    return res.status(400).send("Erro ao gerar Excel: " + (err.message || "Erro"));
   }
-}
+});
 
-function gerarHTMLSimples(dados, mesAno, precoCombustivel, tipoCombustivel, totalKmRodadosReport, totalLitrosAbastecidosReport, overallConsumoMedioReport, totalCustoCalculadoReport, mediaConsumoPadraoGeral) {
-  const [ano, mes] = mesAno.split('-');
-  const dataRef = new Date(parseInt(ano), parseInt(mes) - 1, 1);
-  const mesNome = dataRef.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+// ----------------------
+// GET: Export PDF
+// ----------------------
+router.get("/relatorios/checklist/pdf", Login, async (req, res) => {
+  try {
+    setNoCache(res);
 
-  return `
-  <!DOCTYPE html>
-  <html>
-  <head>
-    <meta charset="UTF-8">
-    <title>Relatório ${mesNome}</title>
-    <style>
-      body { font-family: Arial, sans-serif; margin: 20px; }
-      h1 { color: #2563eb; text-align: center; }
-      h2 { text-align: center; margin-bottom: 10px; }
-      p { text-align: center; margin-bottom: 5px; font-size: 0.9em; }
-      table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
-      th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
-      th { background-color: #f2f2f2; }
-      .center { text-align: center; }
-      .currency { text-align: right; }
-      .summary { margin-top: 15px; padding: 10px; background-color: #e0f2f7; border-radius: 5px; }
-    </style>
-  </head>
-  <body>
-    <h1>Relatório Mensal de Checklists</h1>
-    <h2>${mesNome}</h2>
-    <p>Preço Combustível: R$ ${precoCombustivel.toFixed(2)} (${tipoCombustivel})</p>
-    <p>Média Padrão Geral: ${mediaConsumoPadraoGeral.toFixed(2)} Km/L</p>
-    <p>Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+    const { idMotorista, idVeiculo, dataInicio, dataFim, tipoCombustivel, precoCombustivel } = req.query;
 
-    <div class="summary">
-      <h3>Resumo Geral:</h3>
-      <p>Total: ${dados.length} | Completos: ${dados.filter(d => d.isCompleto).length} | Parciais: ${dados.filter(d => d.isParcial).length}</p>
-      <p>KM Total: ${totalKmRodadosReport.toFixed(2)} km | Litros: ${totalLitrosAbastecidosReport.toFixed(2)} L | Média Geral: ${overallConsumoMedioReport.toFixed(2)} Km/L</p>
-      <p>Custo Total Calculado: R$ ${totalCustoCalculadoReport.toFixed(2)}</p>
-    </div>
+    const relatorio = await buildRelatorioChecklist({
+      idMotorista,
+      idVeiculo: idVeiculo ? Number(idVeiculo) : null,
+      dataInicio,
+      dataFim,
+      tipoCombustivel,
+      precoCombustivel
+    });
 
-    <table>
-      <thead>
-        <tr>
-          <th>Motorista</th>
-          <th>Veículo</th>
-          <th>Status</th>
-          <th>KM Rodados</th>
-          <th>Média Veículo</th>
-          <th>Consumo Real</th>
-          <th>Performance</th>
-          <th>Custo Calculado</th>
-          <th>Total Gasto</th>
-          <th>Observações</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${dados.map(item => `
-          <tr>
-            <td>${item.motorista}</td>
-            <td>${item.veiculo}</td>
-            <td>${item.statusGeral}</td>
-            <td class="center">${item.kmRodadosFimDeSemana.toFixed(2)}</td>
-            <td class="center">${item.mediaConsumoPadrao.toFixed(2)} Km/L</td>
-            <td class="center">${item.consumoMedioKmPorLitro.toFixed(2)} Km/L</td>
-            <td class="center">${item.performanceConsumo}</td>
-            <td class="currency">R$ ${item.custoTotalCalculado.toFixed(2)}</td>
-            <td class="currency">R$ ${item.totalCombustivelGasto.toFixed(2)}</td>
-            <td>${item.observacoes}</td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  </body>
-  </html>
-  `;
-}
+    const html = await new Promise((resolve, reject) => {
+      res.render(
+        "relatorioChecklistPdf",
+        { relatorio, fmtBRL, fmtNum },
+        (err, rendered) => (err ? reject(err) : resolve(rendered))
+      );
+    });
+
+    const browser = await puppeteer.launch({
+      headless: "new",
+      args: ["--no-sandbox", "--disable-setuid-sandbox"]
+    });
+
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: "networkidle0" });
+
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: { top: "15mm", right: "10mm", bottom: "15mm", left: "10mm" }
+    });
+
+    await browser.close();
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="relatorio_checklist_${relatorio.motorista.id}_${dataInicio}_${dataFim}.pdf"`
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    return res.send(pdfBuffer);
+  } catch (err) {
+    console.error("❌ pdf relatorio checklist:", err);
+    return res.status(400).send("Erro ao gerar PDF: " + (err.message || "Erro"));
+  }
+});
 
 module.exports = router;

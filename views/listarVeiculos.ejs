@@ -1,650 +1,616 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-
 <%- include('partials/head') %>
 
-<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
-    <div class="flex h-screen">
-        <!-- Sidebar -->
-        <%- include('partials/sidebar') %>
+<body class="bg-gray-100 min-h-screen">
+  <div class="flex min-h-screen">
 
-        <!-- Main Content -->
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <!-- Header -->
-            <header class="bg-white shadow-sm border-b border-gray-200">
-                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
-                                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
-                                    <i class="fas fa-cars text-white text-xl"></i>
-                                </div>
-                                Gerenciar Veículos
-                            </h1>
-                            <p class="text-gray-600 mt-2">
-                                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
-                                Visualize, edite e gerencie todos os veículos cadastrados
-                            </p>
+    <%- include('partials/sidebar') %>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Header (similar ao de motoristas) -->
+      <header class="bg-white border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                <i class="fas fa-car"></i>
+              </div>
+              <div>
+                <h1 class="text-lg font-semibold text-gray-900 leading-tight">Gerenciar Veículos</h1>
+                <p class="text-sm text-gray-500 mt-0.5">Visualize, edite e gerencie todos os veículos cadastrados.</p>
+              </div>
+            </div>
+
+            <nav class="hidden md:flex items-center text-sm text-gray-500">
+              <a href="/painelMotorista" class="hover:text-gray-900 inline-flex items-center">
+                <i class="fas fa-home mr-2 text-gray-400"></i>Dashboard
+              </a>
+              <span class="px-3 text-gray-300">/</span>
+              <span class="text-gray-500">Veículos</span>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto">
+        <div class="max-w-5xl mx-auto">
+
+          <!-- Feedback -->
+          <% if (message) { %>
+            <div class="mb-5 rounded-lg border <%= message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200' %> p-4">
+              <div class="flex items-start gap-3">
+                <i class="fas <%= message.type === 'success' ? 'fa-check-circle text-green-700' : 'fa-exclamation-circle text-red-700' %> text-lg mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold <%= message.type === 'success' ? 'text-green-900' : 'text-red-900' %>">
+                    <%= message.title %>
+                  </div>
+                  <div class="text-sm <%= message.type === 'success' ? 'text-green-800' : 'text-red-800' %> mt-0.5">
+                    <%= message.text %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Stats (similar ao de motoristas) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- Total -->
+            <div class="bg-white border border-gray-200 border-l-4 border-l-blue-500 rounded-md p-4 flex items-center gap-4">
+              <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                <i class="fas fa-car text-blue-600 text-lg"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
+                <p class="text-xl font-bold text-gray-900"><%= stats.total %></p>
+              </div>
+            </div>
+
+            <!-- Hoje -->
+            <div class="bg-white border border-gray-200 border-l-4 border-l-green-500 rounded-md p-4 flex items-center gap-4">
+              <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+                <i class="fas fa-calendar-day text-green-600 text-lg"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Hoje</p>
+                <p class="text-xl font-bold text-green-600"><%= stats.cadastradosHoje %></p>
+              </div>
+            </div>
+
+            <!-- Semana -->
+            <div class="bg-white border border-gray-200 border-l-4 border-l-purple-500 rounded-md p-4 flex items-center gap-4">
+              <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
+                <i class="fas fa-calendar-week text-purple-600 text-lg"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Esta Semana</p>
+                <p class="text-xl font-bold text-purple-600"><%= stats.cadastradosSemana %></p>
+              </div>
+            </div>
+
+            <!-- Mês -->
+            <div class="bg-white border border-gray-200 border-l-4 border-l-orange-500 rounded-md p-4 flex items-center gap-4">
+              <div class="w-10 h-10 bg-orange-50 rounded-lg flex items-center justify-center">
+                <i class="fas fa-calendar-alt text-orange-600 text-lg"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Este Mês</p>
+                <p class="text-xl font-bold text-orange-600"><%= stats.cadastradosMes %></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtros (similar ao de motoristas) -->
+          <div class="bg-white border border-gray-200 rounded-md shadow-sm overflow-hidden mb-6">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-filter text-blue-600"></i>
+                <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Filtros e Busca</h3>
+              </div>
+              <span class="text-xs text-gray-500">Ajuste os filtros para encontrar veículos</span>
+            </div>
+
+            <div class="p-4">
+              <form method="GET" action="/listar-veiculos" class="flex gap-4 items-end flex-wrap">
+                <!-- Busca -->
+                <div class="relative flex-1 min-w-64">
+                  <input type="text" name="search" value="<%= filters.search %>"
+                         placeholder="Buscar por placa, modelo, cor..."
+                         class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+              
+                </div>
+
+                <!-- Botões -->
+                <div class="flex gap-2">
+                  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                    <i class="fas fa-search mr-2"></i> Filtrar
+                  </button>
+                  <a href="/listar-veiculos" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-times"></i>
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Grid de Veículos (mantido, mas ajustado para bordas) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <% if (veiculos.length === 0) { %>
+              <div class="col-span-full text-center py-12">
+                <i class="fas fa-car text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-medium text-gray-900 mb-2">Nenhum veículo encontrado</h3>
+                <p class="text-gray-500">Tente ajustar os filtros ou cadastre um novo veículo.</p>
+              </div>
+            <% } else { %>
+              <% veiculos.forEach(veiculo => { %>
+                <div class="bg-white border border-gray-200 rounded-md shadow-sm overflow-hidden">
+                  <!-- Foto -->
+                  <div class="relative h-48 bg-gray-200">
+                    <img class="w-full h-full object-cover" 
+                         src="<%= veiculo.foto1Veiculo || '/img/background/semFoto.jpg' %>" 
+                         alt="<%= veiculo.numeroPlaca %>">
+                    <div class="absolute top-3 right-3">
+                      <!-- <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white text-gray-800 shadow-sm border">
+                        ID: <%= veiculo.id %>
+                      </span> -->
+                    </div>
+                    <!-- Badge KM -->
+                    <% if (veiculo.KmAtual) { %>
+                      <div class="absolute top-3 left-3">
+                        <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-600 text-white shadow-sm">
+                          <i class="fas fa-tachometer-alt mr-1"></i>
+                          <%= parseFloat(veiculo.KmAtual).toLocaleString('pt-BR') %> km
+                        </span>
+                      </div>
+                    <% } %>
+                  </div>
+
+                  <!-- Conteúdo -->
+                  <div class="p-4">
+                    <!-- Placa e Modelo -->
+                    <div class="mb-3">
+                      <h3 class="text-base font-semibold text-gray-900 mb-1"><%= veiculo.numeroPlaca %></h3>
+                      <% if (veiculo.marcaModelo) { %>
+                        <div class="flex items-center text-sm text-gray-600">
+                          <i class="fas fa-car-side text-blue-500 mr-2"></i>
+                          <%= veiculo.marcaModelo %>
                         </div>
-                        
-                        <!-- Botão Novo Veículo -->
-                        <a href="/cadastro-veiculo" 
-                           class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                            <i class="fas fa-plus mr-2"></i>
-                            Novo Veículo
+                      <% } %>
+                      <!-- Motorista -->
+                      <% if (veiculo.motorista) { %>
+                        <div class="flex items-center text-sm text-gray-600 mt-1">
+                          <img src="<%= veiculo.motorista.fotoPerfil || '/img/placeholder-user.png' %>" 
+                               alt="<%= veiculo.motorista.nomeCompleto %>" 
+                               class="w-5 h-5 rounded-full object-cover mr-2 border border-gray-200">
+                          <%= veiculo.motorista.nomeCompleto %>
+                        </div>
+                      <% } else { %>
+                        <div class="flex items-center text-sm text-gray-400 mt-1">
+                          <i class="fas fa-user-tie text-gray-400 mr-2"></i>
+                          Nenhum motorista atribuído
+                        </div>
+                      <% } %>
+                    </div>
+
+                    <!-- Infos -->
+                    <div class="space-y-1 mb-3">
+                      <% if (veiculo.cor) { %>
+                        <div class="flex items-center text-xs text-gray-600">
+                          <i class="fas fa-palette text-purple-500 mr-2 w-3"></i>
+                          <span><%= veiculo.cor %></span>
+                        </div>
+                      <% } %>
+                      <!-- KM rodados -->
+                      <% if (veiculo.KmAnterior && veiculo.KmAtual) { %>
+                        <div class="flex items-center text-xs text-blue-600">
+                          <i class="fas fa-route text-blue-500 mr-2 w-3"></i>
+                          <span><%= (parseFloat(veiculo.KmAtual) - parseFloat(veiculo.KmAnterior)).toLocaleString('pt-BR') %> km rodados</span>
+                        </div>
+                      <% } %>
+                    </div>
+
+                    <!-- Data -->
+                    <div class="text-xs text-gray-500 mb-3 flex items-center">
+                      <i class="fas fa-calendar text-gray-400 mr-1"></i>
+                      Cadastrado em <%= new Date(veiculo.createdAt).toLocaleDateString('pt-BR') %>
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-200">
+                      <div class="flex space-x-1">
+                        <!-- Editar -->
+                        <a href="/editar-veiculo/<%= veiculo.id %>" 
+                           class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100"
+                           title="Editar veículo">
+                          <i class="fas fa-edit"></i>
                         </a>
+
+                        <!-- Detalhes -->
+                        <button onclick="showVehicleDetails(<%= veiculo.id %>)" 
+                                class="inline-flex items-center px-2 py-1 text-xs font-medium text-purple-600 bg-purple-50 rounded-md hover:bg-purple-100"
+                                title="Ver detalhes">
+                          <i class="fas fa-eye"></i>
+                        </button>
+
+                        <!-- Excluir -->
+                        <button onclick="confirmDeleteVeiculo(<%= veiculo.id %>, '<%= veiculo.numeroPlaca %>')" 
+                                class="inline-flex items-center px-2 py-1 text-xs font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100"
+                                title="Excluir veículo">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+
+                      <!-- Fotos -->
+                      <button onclick="showVehiclePhotos(<%= veiculo.id %>)"
+                              class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-600 bg-green-50 rounded-md hover:bg-green-100"
+                              title="Ver todas as fotos">
+                        <i class="fas fa-images"></i>
+                      </button>
                     </div>
+                  </div>
                 </div>
-            </header>
+              <% }); %>
+            <% } %>
+          </div>
 
-            <!-- Main Content Area -->
-            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100">
-                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                    
-                    <!-- Mensagens de Feedback -->
-                    <% if (message) { %>
-                        <div class="mb-6 p-4 rounded-xl border-l-4 <%= message.type === 'success' ? 'bg-green-50 border-green-400' : 'bg-red-50 border-red-400' %> shadow-sm">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0">
-                                    <i class="fas <%= message.type === 'success' ? 'fa-check-circle text-green-400' : 'fa-exclamation-circle text-red-400' %> text-xl"></i>
-                                </div>
-                                <div class="ml-3">
-                                    <h3 class="text-sm font-medium <%= message.type === 'success' ? 'text-green-800' : 'text-red-800' %>">
-                                        <%= message.title %>
-                                    </h3>
-                                    <p class="mt-1 text-sm <%= message.type === 'success' ? 'text-green-700' : 'text-red-700' %>">
-                                        <%= message.text %>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    <% } %>
+          <!-- Paginação (similar) -->
+          <% if (pagination.totalPages > 1) { %>
+            <div class="mt-6 bg-white border border-gray-200 rounded-md p-4 flex items-center justify-between">
+              <div class="text-sm text-gray-700">
+                Página <%= pagination.currentPage %> de <%= pagination.totalPages %> 
+                (<%= stats.total %> veículos no total)
+              </div>
+              <div class="flex space-x-1">
+                <!-- Anterior -->
+                <% if (pagination.hasPrevPage) { %>
+                  <a href="?page=<%= pagination.currentPage - 1 %>&search=<%= filters.search %>" 
+                     class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-left"></i>
+                  </a>
+                <% } %>
 
-                    <!-- Cards de Estatísticas -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                        <!-- Total -->
-                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-car text-blue-600 text-xl"></i>
-                                    </div>
-                                </div>
-                                <div class="ml-4">
-                                    <p class="text-sm font-medium text-gray-500">Total</p>
-                                    <p class="text-2xl font-bold text-gray-900"><%= stats.total %></p>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Páginas -->
+                <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                  <a href="?page=<%= i %>&search=<%= filters.search %>" 
+                     class="px-3 py-2 text-sm font-medium <%= i === pagination.currentPage ? 'text-white bg-blue-600 border-blue-600' : 'text-gray-700 bg-white hover:bg-gray-50 border-gray-300' %> border rounded-md">
+                    <%= i %>
+                  </a>
+                <% } %>
 
-                        <!-- Cadastrados Hoje -->
-                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-calendar-day text-green-600 text-xl"></i>
-                                    </div>
-                                </div>
-                                <div class="ml-4">
-                                    <p class="text-sm font-medium text-gray-500">Hoje</p>
-                                    <p class="text-2xl font-bold text-green-600"><%= stats.cadastradosHoje %></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Cadastrados na Semana -->
-                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-calendar-week text-purple-600 text-xl"></i>
-                                    </div>
-                                </div>
-                                <div class="ml-4">
-                                    <p class="text-sm font-medium text-gray-500">Esta Semana</p>
-                                    <p class="text-2xl font-bold text-purple-600"><%= stats.cadastradosSemana %></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Cadastrados no Mês -->
-                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-calendar-alt text-orange-600 text-xl"></i>
-                                    </div>
-                                </div>
-                                <div class="ml-4">
-                                    <p class="text-sm font-medium text-gray-500">Este Mês</p>
-                                    <p class="text-2xl font-bold text-orange-600"><%= stats.cadastradosMes %></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Filtros e Busca -->
-                    <div class="bg-white rounded-xl shadow-lg mb-6 overflow-hidden">
-                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
-                            <h2 class="text-white font-semibold flex items-center">
-                                <i class="fas fa-filter mr-2"></i>
-                                Filtros e Busca
-                            </h2>
-                        </div>
-                        
-                        <div class="p-6">
-                            <form method="GET" action="/listar-veiculos" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <!-- Busca -->
-                                <div class="relative">
-                                    <input type="text" 
-                                           name="search" 
-                                           value="<%= filters.search %>"
-                                           placeholder="Buscar por placa, modelo, cor..."
-                                           class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i class="fas fa-search text-gray-400"></i>
-                                    </div>
-                                </div>
-
-                                <!-- Botões -->
-                                <div class="flex space-x-2">
-                                    <button type="submit" 
-                                            class="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 flex items-center justify-center">
-                                        <i class="fas fa-search mr-2"></i>
-                                        Filtrar
-                                    </button>
-                                    <a href="/listar-veiculos" 
-                                       class="px-4 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-200 flex items-center justify-center">
-                                        <i class="fas fa-times"></i>
-                                    </a>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Grid de Veículos -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        <% if (veiculos.length === 0) { %>
-                            <div class="col-span-full text-center py-12">
-                                <i class="fas fa-car text-6xl text-gray-300 mb-4"></i>
-                                <h3 class="text-xl font-medium text-gray-900 mb-2">Nenhum veículo encontrado</h3>
-                                <p class="text-gray-500">Tente ajustar os filtros ou cadastrar um novo veículo</p>
-                            </div>
-                        <% } else { %>
-                            <% veiculos.forEach(veiculo => { %>
-                            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                                <!-- Foto Principal -->
-                                <div class="relative h-48 bg-gradient-to-br from-gray-400 to-gray-600">
-                                    <img class="w-full h-full object-cover" 
-                                         src="<%= veiculo.foto1Veiculo || '/img/background/semFoto.jpg' %>" 
-                                         alt="<%= veiculo.numeroPlaca %>">
-                                    <div class="absolute top-4 right-4">
-                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white text-gray-800 shadow-sm">
-                                            ID: <%= veiculo.id %>
-                                        </span>
-                                    </div>
-                                    <!-- ✅ Badge de KM se disponível -->
-                                    <% if (veiculo.KmAtual) { %>
-                                    <div class="absolute top-4 left-4">
-                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-600 text-white shadow-sm">
-                                            <i class="fas fa-tachometer-alt mr-1"></i>
-                                            <%= parseFloat(veiculo.KmAtual).toLocaleString('pt-BR') %> km
-                                        </span>
-                                    </div>
-                                    <% } %>
-                                </div>
-
-                                <!-- Conteúdo -->
-                                <div class="p-6">
-                                    <!-- Placa e Modelo -->
-                                    <div class="mb-4">
-                                        <h3 class="text-lg font-semibold text-gray-900 mb-1">
-                                            <%= veiculo.numeroPlaca %>
-                                        </h3>
-                                        <% if (veiculo.marcaModelo) { %>
-                                        <div class="flex items-center text-sm text-gray-600">
-                                            <i class="fas fa-car-side text-blue-500 mr-2"></i>
-                                            <%= veiculo.marcaModelo %>
-                                        </div>
-                                        <% } %>
-                                        <!-- Nome do Motorista -->
-                                        <% if (veiculo.motorista) { %>
-                                        <div class="flex items-center text-sm text-gray-600 mt-1">
-                                            <img src="<%= veiculo.motorista.fotoPerfil || '/img/placeholder-user.png' %>" 
-                                                 alt="<%= veiculo.motorista.nomeCompleto %>" 
-                                                 class="w-6 h-6 rounded-full object-cover mr-2 border border-gray-200">
-                                            <%= veiculo.motorista.nomeCompleto %>
-                                        </div>
-                                        <% } else { %>
-                                        <div class="flex items-center text-sm text-gray-400 mt-1">
-                                            <i class="fas fa-user-tie text-gray-400 mr-2"></i>
-                                            Nenhum motorista atribuído
-                                        </div>
-                                        <% } %>
-                                    </div>
-
-                                    <!-- Informações Adicionais -->
-                                    <div class="space-y-2 mb-4">
-                                        <% if (veiculo.cor) { %>
-                                        <div class="flex items-center text-sm text-gray-600">
-                                            <i class="fas fa-palette text-purple-500 mr-2 w-4"></i>
-                                            <span><%= veiculo.cor %></span>
-                                        </div>
-                                        <% } %>
-                                        <!-- ✅ Informações de KM -->
-                                        <% if (veiculo.KmAnterior && veiculo.KmAtual) { %>
-                                        <div class="flex items-center text-sm text-blue-600">
-                                            <i class="fas fa-route text-blue-500 mr-2 w-4"></i>
-                                            <span><%= (parseFloat(veiculo.KmAtual) - parseFloat(veiculo.KmAnterior)).toLocaleString('pt-BR') %> km rodados</span>
-                                        </div>
-                                        <% } %>
-                                    </div>
-
-                                    <!-- Data de Cadastro -->
-                                    <div class="text-xs text-gray-500 mb-4 flex items-center">
-                                        <i class="fas fa-calendar text-gray-400 mr-1"></i>
-                                        Cadastrado em <%= new Date(veiculo.createdAt).toLocaleDateString('pt-BR') %>
-                                    </div>
-
-                                    <!-- Ações -->
-                                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-                                        <div class="flex space-x-2">
-                                            <!-- Editar -->
-                                            <a href="/editar-veiculo/<%= veiculo.id %>" 
-                                               class="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-600 bg-blue-100 rounded-lg hover:bg-blue-200 transition-all duration-200"
-                                               title="Editar veículo">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-
-                                            <!-- Ver Detalhes -->
-                                            <button onclick="showVehicleDetails(<%= veiculo.id %>)" 
-                                                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-purple-600 bg-purple-100 rounded-lg hover:bg-purple-200 transition-all duration-200"
-                                                    title="Ver detalhes">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-
-                                            <!-- Excluir -->
-                                            <button onclick="confirmDeleteVeiculo(<%= veiculo.id %>, '<%= veiculo.numeroPlaca %>')" 
-                                                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-red-600 bg-red-100 rounded-lg hover:bg-red-200 transition-all duration-200"
-                                                    title="Excluir veículo">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-
-                                        <!-- Ver Fotos -->
-                                        <button onclick="showVehiclePhotos(<%= veiculo.id %>)"
-                                                class="inline-flex items-center px-3 py-2 text-sm font-medium text-green-600 bg-green-100 rounded-lg hover:bg-green-200 transition-all duration-200"
-                                                title="Ver todas as fotos">
-                                            <i class="fas fa-images"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <% }); %>
-                        <% } %>
-                    </div>
-
-                    <!-- Paginação -->
-                    <% if (pagination.totalPages > 1) { %>
-                        <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
-                            <div class="flex items-center justify-between">
-                                <div class="text-sm text-gray-700">
-                                    Mostrando página <%= pagination.currentPage %> de <%= pagination.totalPages %> 
-                                    (<%= stats.total %> veículos no total)
-                                </div>
-                                <div class="flex space-x-1">
-                                    <!-- Página Anterior -->
-                                    <% if (pagination.hasPrevPage) { %>
-                                        <a href="?page=<%= pagination.currentPage - 1 %>&search=<%= filters.search %>" 
-                                           class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200">
-                                            <i class="fas fa-chevron-left"></i>
-                                        </a>
-                                    <% } %>
-
-                                    <!-- Páginas -->
-                                    <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
-                                        <a href="?page=<%= i %>&search=<%= filters.search %>" 
-                                           class="px-3 py-2 text-sm font-medium <%= i === pagination.currentPage ? 'text-white bg-blue-600' : 'text-gray-700 bg-white hover:bg-gray-50' %> border border-gray-300 rounded-lg transition-all duration-200">
-                                            <%= i %>
-                                        </a>
-                                    <% } %>
-
-                                    <!-- Próxima Página -->
-                                    <% if (pagination.hasNextPage) { %>
-                                        <a href="?page=<%= pagination.currentPage + 1 %>&search=<%= filters.search %>" 
-                                           class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200">
-                                            <i class="fas fa-chevron-right"></i>
-                                        </a>
-                                    <% } %>
-                                </div>
-                            </div>
-                        </div>
-                    <% } %>
-                </div>
-            </main>
-        </div>
-    </div>
-
-    <!-- Modal de Detalhes do Veículo -->
-    <div id="vehicleDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-        <div class="relative top-10 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-xl bg-white">
-            <div class="mt-3">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                        <i class="fas fa-car text-blue-600 mr-2"></i>
-                        Detalhes do Veículo
-                    </h3>
-                    <button onclick="closeVehicleDetailsModal()" class="text-gray-400 hover:text-gray-600">
-                        <i class="fas fa-times text-xl"></i>
-                    </button>
-                </div>
-                
-                <div id="vehicleDetailsContent">
-                    <!-- Conteúdo será carregado via JavaScript -->
-                </div>
+                <!-- Próxima -->
+                <% if (pagination.hasNextPage) { %>
+                  <a href="?page=<%= pagination.currentPage + 1 %>&search=<%= filters.search %>" 
+                     class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    <i class="fas fa-chevron-right"></i>
+                  </a>
+                <% } %>
+              </div>
             </div>
+          <% } %>
         </div>
+      </main>
     </div>
+  </div>
 
-    <!-- Modal de Fotos do Veículo -->
-    <div id="vehiclePhotosModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-        <div class="relative top-10 mx-auto p-5 border w-11/12 max-w-6xl shadow-lg rounded-xl bg-white">
-            <div class="mt-3">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                        <i class="fas fa-images text-green-600 mr-2"></i>
-                        Fotos do Veículo
-                    </h3>
-                    <button onclick="closeVehiclePhotosModal()" class="text-gray-400 hover:text-gray-600">
-                        <i class="fas fa-times text-xl"></i>
-                                        </button>
-                </div>
-                
-                <div id="vehiclePhotosContent">
-                    <!-- Conteúdo será carregado via JavaScript -->
-                </div>
-            </div>
+  <!-- Modal Detalhes -->
+  <div id="vehicleDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-10 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+      <div class="mt-3">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+            <i class="fas fa-car text-blue-600 mr-2"></i>
+            Detalhes do Veículo
+          </h3>
+          <button onclick="closeVehicleDetailsModal()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
         </div>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-95 backdrop-blur-sm z-50 hidden">
-        <div class="flex flex-col items-center">
-            <div class="flex space-x-2 mb-6">
-                <div class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                <div class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                <div class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full animate-bounce"></div>
-            </div>
-            <p class="text-gray-700 font-medium">Processando...</p>
+        
+        <div id="vehicleDetailsContent">
+          <!-- Conteúdo carregado via JS -->
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- JavaScript -->
-    <script>
-        // Função para confirmar exclusão
-        function confirmDeleteVeiculo(veiculoId, placaVeiculo) {
-            if (confirm(`Tem certeza que deseja EXCLUIR permanentemente o veículo "${placaVeiculo}"?\n\nEsta ação não pode ser desfeita!`)) {
-                deleteVeiculo(veiculoId);
-            }
-        }
+  <!-- Modal Fotos -->
+  <div id="vehiclePhotosModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-10 mx-auto p-5 border w-11/12 max-w-6xl shadow-lg rounded-md bg-white">
+      <div class="mt-3">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+            <i class="fas fa-images text-green-600 mr-2"></i>
+            Fotos do Veículo
+          </h3>
+          <button onclick="closeVehiclePhotosModal()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <div id="vehiclePhotosContent">
+          <!-- Conteúdo carregado via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // Função para excluir veículo
-        async function deleteVeiculo(veiculoId) {
-            try {
-                showLoading();
-                
-                const response = await fetch(`/excluir-veiculo/${veiculoId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    }
-                });
+  <!-- Loading -->
+  <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center bg-white bg-opacity-90 z-50 hidden">
+    <div class="flex flex-col items-center">
+      <div class="flex space-x-2 mb-4">
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+        <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce"></div>
+      </div>
+      <p class="text-gray-700 font-medium text-sm">Processando...</p>
+    </div>
+  </div>
 
-                const result = await response.json();
-                
-                hideLoading();
+  <!-- Script (mantido igual) -->
+  <script>
+    // Função para confirmar exclusão
+    function confirmDeleteVeiculo(veiculoId, placaVeiculo) {
+      if (confirm(`Tem certeza que deseja EXCLUIR permanentemente o veículo "${placaVeiculo}"?\n\nEsta ação não pode ser desfeita!`)) {
+        deleteVeiculo(veiculoId);
+      }
+    }
 
-                if (result.success) {
-                    showToast(result.message, 'success');
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
-                } else {
-                    showToast(result.message, 'error');
-                }
-            } catch (error) {
-                hideLoading();
-                showToast('Erro ao excluir veículo.', 'error');
-                console.error('Erro:', error);
-            }
-        }
-
-        // Função para mostrar detalhes do veículo (ATUALIZADA COM KM)
-        function showVehicleDetails(veiculoId) {
-            const veiculos = <%- JSON.stringify(veiculos) %>;
-            const veiculo = veiculos.find(v => v.id === veiculoId);
-            
-            if (!veiculo) {
-                showToast('Veículo não encontrado.', 'error');
-                return;
-            }
-
-            const motoristaFoto = veiculo.motorista && veiculo.motorista.fotoPerfil ? veiculo.motorista.fotoPerfil : '/img/placeholder-user.png';
-
-            const content = `
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Informações Básicas -->
-                    <div class="space-y-4">
-                        <h4 class="font-semibold text-gray-900 border-b pb-2">Informações Básicas</h4>
-                        <div class="space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">ID:</span>
-                                <span class="font-medium">${veiculo.id}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Placa:</span>
-                                <span class="font-medium">${veiculo.numeroPlaca}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Marca/Modelo:</span>
-                                <span class="font-medium">${veiculo.marcaModelo || 'Não informado'}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Cor:</span>
-                                <span class="font-medium">${veiculo.cor || 'Não informado'}</span>
-                            </div>
-                            <!-- ✅ NOVOS CAMPOS KM -->
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">KM Anterior:</span>
-                                <span class="font-medium">${veiculo.KmAnterior ? parseFloat(veiculo.KmAnterior).toLocaleString('pt-BR') + ' km' : 'Não informado'}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">KM Atual:</span>
-                                <span class="font-medium">${veiculo.KmAtual ? parseFloat(veiculo.KmAtual).toLocaleString('pt-BR') + ' km' : 'Não informado'}</span>
-                            </div>
-                            ${veiculo.KmAnterior && veiculo.KmAtual ? `
-                            <div class="flex justify-between border-t pt-2 mt-2">
-                                <span class="text-gray-600">KM Rodados:</span>
-                                <span class="font-medium text-blue-600">${(parseFloat(veiculo.KmAtual) - parseFloat(veiculo.KmAnterior)).toLocaleString('pt-BR')} km</span>
-                            </div>
-                            ` : ''}
-                            <!-- Motorista e Foto -->
-                            <div class="flex items-center">
-                                <span class="text-gray-600 mr-2">Motorista:</span>
-                                ${veiculo.motorista ? `
-                                    <img src="${motoristaFoto}" 
-                                         alt="${veiculo.motorista.nomeCompleto}" 
-                                         class="w-8 h-8 rounded-full object-cover mr-2 border border-gray-200">
-                                    <span class="font-medium">${veiculo.motorista.nomeCompleto}</span>
-                                ` : `
-                                    <i class="fas fa-user-tie text-gray-400 mr-2"></i>
-                                    <span class="font-medium text-gray-500">Não atribuído</span>
-                                `}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Informações do Sistema -->
-                    <div class="space-y-4">
-                        <h4 class="font-semibold text-gray-900 border-b pb-2">Informações do Sistema</h4>
-                        <div class="space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Cadastrado em:</span>
-                                <span class="font-medium">${new Date(veiculo.createdAt).toLocaleDateString('pt-BR')}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Última atualização:</span>
-                                <span class="font-medium">${new Date(veiculo.updatedAt).toLocaleDateString('pt-BR')}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Fotos do Veículo -->
-                <div class="mt-6">
-                    <h4 class="font-semibold text-gray-900 border-b pb-2 mb-4">Fotos do Veículo</h4>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        ${[1,2,3,4].map(i => {
-                            const foto = veiculo[`foto${i}Veiculo`];
-                            return foto ? 
-                                `<img src="${foto}" alt="Foto ${i}" class="w-full h-24 object-cover rounded-lg cursor-pointer hover:opacity-75 transition-opacity" onclick="window.open('${foto}', '_blank')">` :
-                                `<div class="w-full h-24 bg-gray-200 rounded-lg flex items-center justify-center">
-                                    <i class="fas fa-image text-gray-400"></i>
-                                </div>`;
-                        }).join('')}
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('vehicleDetailsContent').innerHTML = content;
-            document.getElementById('vehicleDetailsModal').classList.remove('hidden');
-        }
-
-        // Função para mostrar fotos do veículo
-        function showVehiclePhotos(veiculoId) {
-            const veiculos = <%- JSON.stringify(veiculos) %>;
-            const veiculo = veiculos.find(v => v.id === veiculoId);
-            
-            if (!veiculo) {
-                showToast('Veículo não encontrado.', 'error');
-                return;
-            }
-
-            const fotos = [1,2,3,4].map(i => veiculo[`foto${i}Veiculo`]).filter(foto => foto);
-            
-            if (fotos.length === 0) {
-                showToast('Este veículo não possui fotos cadastradas.', 'info');
-                return;
-            }
-
-            const content = `
-                <div class="mb-4">
-                    <h4 class="text-lg font-medium text-gray-900">Veículo: ${veiculo.numeroPlaca}</h4>
-                    <p class="text-sm text-gray-600">${fotos.length} foto(s) disponível(is)</p>
-                    ${veiculo.KmAtual ? `<p class="text-sm text-blue-600"><i class="fas fa-tachometer-alt mr-1"></i>${parseFloat(veiculo.KmAtual).toLocaleString('pt-BR')} km</p>` : ''}
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    ${fotos.map((foto, index) => `
-                        <div class="relative group">
-                            <img src="${foto}" alt="Foto ${index + 1}" 
-                                 class="w-full h-64 object-cover rounded-lg cursor-pointer hover:opacity-75 transition-opacity"
-                                 onclick="window.open('${foto}', '_blank')">
-                            <div class="absolute top-2 left-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-sm">
-                                Foto ${index + 1}
-                            </div>
-                            <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="window.open('${foto}', '_blank')" 
-                                        class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors"
-                                        title="Abrir em nova aba">
-                                    <i class="fas fa-external-link-alt"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-
-            document.getElementById('vehiclePhotosContent').innerHTML = content;
-            document.getElementById('vehiclePhotosModal').classList.remove('hidden');
-        }
-
-        function closeVehicleDetailsModal() {
-            document.getElementById('vehicleDetailsModal').classList.add('hidden');
-        }
-
-        function closeVehiclePhotosModal() {
-            document.getElementById('vehiclePhotosModal').classList.add('hidden');
-        }
-
-        // Funções utilitárias
-        function showLoading() {
-            document.getElementById('loadingScreen').classList.remove('hidden');
-        }
-
-        function hideLoading() {
-            document.getElementById('loadingScreen').classList.add('hidden');
-        }
-
-        function showToast(message, type = 'info') {
-            let toastContainer = document.getElementById('toastContainer');
-            if (!toastContainer) {
-                toastContainer = document.createElement('div');
-                toastContainer.id = 'toastContainer';
-                toastContainer.className = 'fixed top-4 right-4 z-50 space-y-2';
-                document.body.appendChild(toastContainer);
-            }
-
-            const toast = document.createElement('div');
-            toast.className = `p-4 rounded-xl shadow-lg text-white transform transition-all duration-300 translate-x-full ${
-                type === 'success' ? 'bg-gradient-to-r from-green-500 to-green-600' : 
-                type === 'error' ? 'bg-gradient-to-r from-red-500 to-red-600' : 
-                'bg-gradient-to-r from-blue-500 to-blue-600'
-            }`;
-            
-            toast.innerHTML = `
-                <div class="flex items-center">
-                    <i class="fas ${
-                        type === 'success' ? 'fa-check-circle' : 
-                        type === 'error' ? 'fa-times-circle' : 'fa-info-circle'
-                    } mr-2"></i>
-                    ${message}
-                </div>
-            `;
-            
-            toastContainer.appendChild(toast);
-            setTimeout(() => toast.classList.remove('translate-x-full'), 100);
-            setTimeout(() => {
-                toast.classList.add('translate-x-full');
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        }
-
-        // Fechar modals ao clicar fora
-        document.getElementById('vehicleDetailsModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeVehicleDetailsModal();
-            }
+    // Função para excluir veículo
+    async function deleteVeiculo(veiculoId) {
+      try {
+        showLoading();
+        
+        const response = await fetch(`/excluir-veiculo/${veiculoId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
         });
 
-        document.getElementById('vehiclePhotosModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeVehiclePhotosModal();
-            }
-        });
+        const result = await response.json();
+        
+        hideLoading();
 
-        // Fechar modals com ESC
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                if (!document.getElementById('vehicleDetailsModal').classList.contains('hidden')) {
-                    closeVehicleDetailsModal();
-                }
-                if (!document.getElementById('vehiclePhotosModal').classList.contains('hidden')) {
-                    closeVehiclePhotosModal();
-                }
-            }
-        });
+        if (result.success) {
+          showToast(result.message, 'success');
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          showToast(result.message, 'error');
+        }
+      } catch (error) {
+        hideLoading();
+        showToast('Erro ao excluir veículo.', 'error');
+        console.error('Erro:', error);
+      }
+    }
 
-        console.log('🚗 Página de listagem de veículos carregada');
-    </script>
+    // Função para mostrar detalhes do veículo (ATUALIZADA COM KM)
+    function showVehicleDetails(veiculoId) {
+      const veiculos = <%- JSON.stringify(veiculos) %>;
+      const veiculo = veiculos.find(v => v.id === veiculoId);
+      
+      if (!veiculo) {
+        showToast('Veículo não encontrado.', 'error');
+        return;
+      }
+
+      const motoristaFoto = veiculo.motorista && veiculo.motorista.fotoPerfil ? veiculo.motorista.fotoPerfil : '/img/placeholder-user.png';
+
+      const content = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Informações Básicas -->
+          <div class="space-y-4">
+            <h4 class="font-semibold text-gray-900 border-b pb-2">Informações Básicas</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">ID:</span>
+                <span class="font-medium">${veiculo.id}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Placa:</span>
+                <span class="font-medium">${veiculo.numeroPlaca}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Marca/Modelo:</span>
+                <span class="font-medium">${veiculo.marcaModelo || 'Não informado'}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Cor:</span>
+                <span class="font-medium">${veiculo.cor || 'Não informado'}</span>
+              </div>
+              <!-- ✅ NOVOS CAMPOS KM -->
+              <div class="flex justify-between">
+                <span class="text-gray-600">KM Anterior:</span>
+                <span class="font-medium">${veiculo.KmAnterior ? parseFloat(veiculo.KmAnterior).toLocaleString('pt-BR') + ' km' : 'Não informado'}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">KM Atual:</span>
+                <span class="font-medium">${veiculo.KmAtual ? parseFloat(veiculo.KmAtual).toLocaleString('pt-BR') + ' km' : 'Não informado'}</span>
+              </div>
+              ${veiculo.KmAnterior && veiculo.KmAtual ? `
+              <div class="flex justify-between border-t pt-2 mt-2">
+                <span class="text-gray-600">KM Rodados:</span>
+                <span class="font-medium text-blue-600">${(parseFloat(veiculo.KmAtual) - parseFloat(veiculo.KmAnterior)).toLocaleString('pt-BR')} km</span>
+              </div>
+              ` : ''}
+              <!-- Motorista e Foto -->
+              <div class="flex items-center">
+                <span class="text-gray-600 mr-2">Motorista:</span>
+                ${veiculo.motorista ? `
+                  <img src="${motoristaFoto}" 
+                       alt="${veiculo.motorista.nomeCompleto}" 
+                       class="w-8 h-8 rounded-full object-cover mr-2 border border-gray-200">
+                  <span class="font-medium">${veiculo.motorista.nomeCompleto}</span>
+                ` : `
+                  <i class="fas fa-user-tie text-gray-400 mr-2"></i>
+                  <span class="font-medium text-gray-500">Não atribuído</span>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <!-- Informações do Sistema -->
+          <div class="space-y-4">
+            <h4 class="font-semibold text-gray-900 border-b pb-2">Informações do Sistema</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Cadastrado em:</span>
+                <span class="font-medium">${new Date(veiculo.createdAt).toLocaleDateString('pt-BR')}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Última atualização:</span>
+                <span class="font-medium">${new Date(veiculo.updatedAt).toLocaleDateString('pt-BR')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fotos do Veículo -->
+        <div class="mt-6">
+          <h4 class="font-semibold text-gray-900 border-b pb-2 mb-4">Fotos do Veículo</h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            ${[1,2,3,4].map(i => {
+              const foto = veiculo[`foto${i}Veiculo`];
+              return foto ? 
+                `<img src="${foto}" alt="Foto ${i}" class="w-full h-24 object-cover rounded-md cursor-pointer hover:opacity-75 transition-opacity" onclick="window.open('${foto}', '_blank')">` :
+                `<div class="w-full h-24 bg-gray-200 rounded-md flex items-center justify-center">
+                  <i class="fas fa-image text-gray-400"></i>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('vehicleDetailsContent').innerHTML = content;
+      document.getElementById('vehicleDetailsModal').classList.remove('hidden');
+    }
+
+    // Função para mostrar fotos do veículo
+    function showVehiclePhotos(veiculoId) {
+      const veiculos = <%- JSON.stringify(veiculos) %>;
+      const veiculo = veiculos.find(v => v.id === veiculoId);
+      
+      if (!veiculo) {
+        showToast('Veículo não encontrado.', 'error');
+        return;
+      }
+
+      const fotos = [1,2,3,4].map(i => veiculo[`foto${i}Veiculo`]).filter(foto => foto);
+      
+      if (fotos.length === 0) {
+        showToast('Este veículo não possui fotos cadastradas.', 'info');
+        return;
+      }
+
+      const content = `
+        <div class="mb-4">
+          <h4 class="text-lg font-medium text-gray-900">Veículo: ${veiculo.numeroPlaca}</h4>
+          <p class="text-sm text-gray-600">${fotos.length} foto(s) disponível(is)</p>
+          ${veiculo.KmAtual ? `<p class="text-sm text-blue-600"><i class="fas fa-tachometer-alt mr-1"></i>${parseFloat(veiculo.KmAtual).toLocaleString('pt-BR')} km</p>` : ''}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${fotos.map((foto, index) => `
+            <div class="relative group">
+              <img src="${foto}" alt="Foto ${index + 1}" 
+                   class="w-full h-64 object-cover rounded-md cursor-pointer hover:opacity-75 transition-opacity"
+                   onclick="window.open('${foto}', '_blank')">
+              <div class="absolute top-2 left-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-sm">
+                Foto ${index + 1}
+              </div>
+              <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onclick="window.open('${foto}', '_blank')" 
+                        class="bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition-colors"
+                        title="Abrir em nova aba">
+                  <i class="fas fa-external-link-alt"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('vehiclePhotosContent').innerHTML = content;
+      document.getElementById('vehiclePhotosModal').classList.remove('hidden');
+    }
+
+    function closeVehicleDetailsModal() {
+      document.getElementById('vehicleDetailsModal').classList.add('hidden');
+    }
+
+    function closeVehiclePhotosModal() {
+      document.getElementById('vehiclePhotosModal').classList.add('hidden');
+    }
+
+    // Funções utilitárias
+    function showLoading() {
+      document.getElementById('loadingScreen').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingScreen').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      let toastContainer = document.getElementById('toastContainer');
+      if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toastContainer';
+        toastContainer.className = 'fixed top-4 right-4 z-50 space-y-2';
+        document.body.appendChild(toastContainer);
+      }
+
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-md shadow-lg text-white transform transition-all duration-300 translate-x-full ${
+        type === 'success' ? 'bg-green-600' : 
+        type === 'error' ? 'bg-red-600' : 
+        'bg-blue-600'
+      }`;
+      
+      toast.innerHTML = `
+        <div class="flex items-center">
+          <i class="fas ${
+            type === 'success' ? 'fa-check-circle' : 
+            type === 'error' ? 'fa-times-circle' : 'fa-info-circle'
+          } mr-2"></i>
+          ${message}
+        </div>
+      `;
+      
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.classList.remove('translate-x-full'), 100);
+      setTimeout(() => {
+        toast.classList.add('translate-x-full');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Fechar modals ao clicar fora
+    document.getElementById('vehicleDetailsModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeVehicleDetailsModal();
+      }
+    });
+
+    document.getElementById('vehiclePhotosModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeVehiclePhotosModal();
+      }
+    });
+
+    // Fechar modals com ESC
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('vehicleDetailsModal').classList.contains('hidden')) {
+          closeVehicleDetailsModal();
+        }
+        if (!document.getElementById('vehiclePhotosModal').classList.contains('hidden')) {
+          closeVehiclePhotosModal();
+        }
+      }
+    });
+
+    console.log('🚗 Página de listagem de veículos carregada');
+  </script>
 </body>
 </html>

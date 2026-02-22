@@ -1,141 +1,276 @@
 <%- include('partials/head') %>
 
-<body class="bg-gray-50">
-  <div class="flex h-screen">
-    <%- include('partials/sidebar') %>
+<body class="bg-gray-100">
+<div class="flex h-screen">
+  <%- include('partials/sidebar') %>
 
-    <div class="flex-1 flex flex-col overflow-hidden">
-      <header class="bg-white shadow-sm border-b border-gray-200">
-        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h1 class="text-2xl font-bold text-gray-900 flex items-center">
-                <i class="fas fa-clipboard-check text-gray-900 mr-3"></i>
-                Detalhe do Checklist
-              </h1>
-              <p class="text-sm text-gray-600 mt-1">
-                Data: <span class="font-medium"><%= helpers.isoToBR(checklist.dataChecklist) %></span>
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                <i class="fas fa-info-circle mr-1"></i>
-                Permitido hoje pelo DiaSemana: <b><%= allowed ? 'SIM' : 'NÃO' %></b> • Tipo: <b><%= label.text %></b>
-              </p>
-            </div>
+  <div class="flex-1 flex flex-col overflow-hidden">
 
-            <div class="flex gap-2">
-              <a href="/daily?date=<%= checklist.dataChecklist %>"
-                 class="px-4 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg hover:bg-cyan-700">
-                <i class="fas fa-calendar-day mr-2"></i> Ver no Diário
-              </a>
-              <a href="/week?date=<%= checklist.dataChecklist %>"
-                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                <i class="fas fa-calendar-week mr-2"></i> Ver na Semana
-              </a>
-            </div>
-          </div>
+    <header class="bg-white border-b border-gray-200 px-6 py-3">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-base font-semibold text-gray-800">
+            <i class="fas fa-eye mr-2" style="color:#0891b2;"></i>
+            Detalhe do Checklist —
+            <% if (motorista) { %>
+              <span style="color:#0891b2;"><%= motorista.nomeCompleto %></span>
+            <% } else { %>
+              <span style="color:#0891b2;">Motorista</span>
+            <% } %>
+          </h1>
+
+          <p class="text-xs text-gray-400 mt-0.5">
+            Data: <%= checklist?.dataChecklist || '—' %>
+            <% if (motorista) { %>
+              • <%= motorista.filial || '—' %> • <%= motorista.cargo || '—' %>
+            <% } %>
+          </p>
         </div>
-      </header>
 
-      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
-        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="bg-white rounded-lg shadow p-6">
-              <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                <i class="fas fa-user mr-2 text-gray-700"></i>
-                Motorista
-              </h3>
-
-              <p class="text-sm text-gray-700"><b>Nome:</b> <%= motorista?.nomeCompleto || '—' %></p>
-              <p class="text-sm text-gray-700"><b>Email:</b> <%= motorista?.email || '—' %></p>
-              <p class="text-sm text-gray-700"><b>Telefone:</b> <%= motorista?.telefone || '—' %></p>
-              <p class="text-sm text-gray-700"><b>Filial:</b> <%= motorista?.filial || '—' %></p>
-              <p class="text-sm text-gray-700"><b>Cargo:</b> <%= motorista?.cargo || '—' %></p>
-            </div>
-
-            <div class="bg-white rounded-lg shadow p-6">
-              <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                <i class="fas fa-car mr-2 text-gray-700"></i>
-                Veículo
-              </h3>
-
-              <% if (veiculo) { %>
-                <p class="text-sm text-gray-700"><b>Placa:</b> <%= veiculo.numeroPlaca || '—' %></p>
-                <p class="text-sm text-gray-700"><b>Modelo:</b> <%= veiculo.marcaModelo || '—' %></p>
-              <% } else { %>
-                <p class="text-sm text-gray-500">Nenhum veículo vinculado.</p>
-              <% } %>
-            </div>
-
-            <div class="bg-white rounded-lg shadow p-6">
-              <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                <i class="fas fa-flag mr-2 text-gray-700"></i>
-                Status
-              </h3>
-
-              <div class="inline-flex items-center px-3 py-2 rounded-lg text-sm font-semibold
-                <%= kind === 'complete' ? 'bg-green-100 text-green-800' :
-                    kind === 'justified' ? 'bg-yellow-100 text-yellow-800' :
-                    kind === 'pending' ? 'bg-red-100 text-red-800' :
-                    kind === 'na' ? 'bg-gray-100 text-gray-800' :
-                    'bg-blue-100 text-blue-800' %>">
-                <%= label.text %>
-              </div>
-
-              <div class="mt-4 text-sm text-gray-700 space-y-1">
-                <p><b>status:</b> <%= checklist.status ? 'true' : 'false' %></p>
-                <p><b>estrada:</b> <%= checklist.estrada ? 'true' : 'false' %></p>
-                <p><b>cidade:</b> <%= checklist.cidade ? 'true' : 'false' %></p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg shadow p-6 mt-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">
-              <i class="fas fa-list mr-2 text-gray-700"></i>
-              Informações do Checklist
-            </h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <p><b>KM:</b> <%= checklist.kilometragem || '—' %></p>
-              <p><b>Tipo Combustível:</b> <%= checklist.tipoCombustivel || '—' %></p>
-              <p><b>Nº Nota Fiscal:</b> <%= checklist.numeroNotaFiscal || '—' %></p>
-              <p><b>Observação:</b> <%= checklist.observacao || '—' %></p>
-            </div>
-
-            <div class="mt-4">
-              <p class="text-sm"><b>Justificativa:</b></p>
-              <div class="mt-2 p-3 bg-gray-50 border rounded-lg text-sm text-gray-700">
-                <%= checklist.justificativa ? checklist.justificativa : '—' %>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-              <div>
-                <p class="text-sm font-semibold text-gray-900 mb-2">Foto Nível Combustível</p>
-                <% if (checklist.fotoNivelCombustivel) { %>
-                  <img src="<%= checklist.fotoNivelCombustivel %>" class="w-full max-h-96 object-contain rounded-lg border" />
-                <% } else { %>
-                  <p class="text-sm text-gray-500">Sem foto.</p>
-                <% } %>
-              </div>
-
-              <div>
-                <p class="text-sm font-semibold text-gray-900 mb-2">Foto Nota Fiscal</p>
-                <% if (checklist.fotoNotaFiscal) { %>
-                  <img src="<%= checklist.fotoNotaFiscal %>" class="w-full max-h-96 object-contain rounded-lg border" />
-                <% } else { %>
-                  <p class="text-sm text-gray-500">Sem foto.</p>
-                <% } %>
-              </div>
-            </div>
-          </div>
-
+        <div class="flex items-center gap-2">
+          <a href="/daily"
+             style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;font-weight:500;background:#f3f4f6;border:1px solid #d1d5db;color:#4b5563;border-radius:4px;text-decoration:none;">
+            <i class="fas fa-arrow-left"></i> Voltar
+          </a>
         </div>
-      </main>
-    </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-auto">
+      <div style="max-w-5xl mx-auto">
+
+        <% if (error) { %>
+          <div class="bg-white border border-red-200 rounded shadow-sm p-4">
+            <div class="text-sm font-semibold text-red-700">
+              <i class="fas fa-triangle-exclamation mr-2"></i><%= error %>
+            </div>
+          </div>
+        <% } else { %>
+
+          <%
+  const statusText =
+    kind === 'complete' ? 'OK' :
+    kind === 'justified' ? 'JUSTIFICADO' :
+    kind === 'extra' ? 'EXTRA' :
+    kind === 'na' ? 'N/A' :
+    'PENDENTE';
+
+  const statusBg =
+    kind === 'complete' ? 'background:#ecfdf5;border-color:#bbf7d0;color:#166534;' :
+    kind === 'justified' ? 'background:#fffbeb;border-color:#fde68a;color:#92400e;' :
+    kind === 'extra' ? 'background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;' :
+    kind === 'na' ? 'background:#f3f4f6;border-color:#e5e7eb;color:#374151;' :
+    'background:#fef2f2;border-color:#fecaca;color:#991b1b;';
+
+  const tip =
+    kind === 'extra' ? 'Checklist feito fora do dia permitido' :
+    kind === 'na' ? 'Sem permissão no DiaSemana' :
+    kind === 'justified' ? (checklist?.justificativa || 'Justificado') :
+    kind === 'complete' ? 'Concluído' :
+    'Pendente';
+%>
+
+          <!-- Card principal -->
+          <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+
+            <!-- Cabeçalho do card -->
+            <div style="padding:10px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                  <i class="fas fa-clipboard-check mr-1" style="color:#0891b2;"></i>
+                  Informações do checklist
+                </span>
+
+                <span style="display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:999px;border:1px solid; font-size:11px;font-weight:800; <%= statusBg %>">
+                  <%= statusText %>
+                </span>
+              </div>
+
+              <span style="font-size:11px;color:#9ca3af;">
+                ID: <strong class="text-gray-700"><%= checklist.id %></strong>
+              </span>
+            </div>
+
+            <!-- Conteúdo -->
+            <div style="padding:16px;">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- Motorista -->
+                <div class="border border-gray-200 rounded p-4">
+                  <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">
+                    <i class="fas fa-user mr-1" style="color:#0891b2;"></i> Motorista
+                  </div>
+
+                  <div class="text-sm text-gray-800 font-semibold"><%= motorista?.nomeCompleto || '—' %></div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    <%= motorista?.email || 'Não informado' %> • <%= motorista?.telefone || 'Não informado' %>
+                  </div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    <%= motorista?.filial || '—' %> • <%= motorista?.cargo || '—' %>
+                  </div>
+                </div>
+
+                <!-- Veículo -->
+                <div class="border border-gray-200 rounded p-4">
+                  <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">
+                    <i class="fas fa-truck mr-1" style="color:#0891b2;"></i> Veículo
+                  </div>
+
+                  <!-- Troque os campos abaixo pelos reais do seu model -->
+                  <div class="text-sm text-gray-800 font-semibold">
+                    <%= veiculo?.placa || veiculo?.Placa || '—' %>
+                  </div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    <%= veiculo?.modelo || veiculo?.Modelo || 'Modelo —' %>
+                    •
+                    <%= veiculo?.marca || veiculo?.Marca || 'Marca —' %>
+                  </div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    ID Veículo: <%= checklist.idVeiculo %>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Linha de dados -->
+              <div class="mt-4 border border-gray-200 rounded overflow-hidden">
+                <div style="padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                    <i class="fas fa-list mr-1" style="color:#0891b2;"></i> Dados preenchidos
+                  </span>
+                  <span style="font-size:11px;color:#9ca3af;">
+                    Criado: <%= checklist.createdAt ? new Date(checklist.createdAt).toLocaleString('pt-BR') : '—' %>
+                  </span>
+                </div>
+
+                <div style="padding:12px 16px;">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                      <span class="text-gray-500">Kilometragem</span>
+                      <span class="font-semibold text-gray-800"><%= checklist.kilometragem || '—' %></span>
+                    </div>
+
+                    <div class="flex items-center justify-between border-b border-gray-300 pb-2">
+                      <span class="text-gray-500">Tipo Combustível</span>
+                      <span class="font-semibold text-gray-800"><%= checklist.tipoCombustivel || '—' %></span>
+                    </div>
+
+                    <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                      <span class="text-gray-500">Rota</span>
+                      <span class="font-semibold text-gray-800">
+                        <% if (checklist.estrada) { %>Estrada<% } %>
+                        <% if (checklist.estrada && checklist.cidade) { %> + <% } %>
+                        <% if (checklist.cidade) { %>Cidade<% } %>
+                        <% if (!checklist.estrada && !checklist.cidade) { %>—<% } %>
+                      </span>
+                    </div>
+
+                    <!-- <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                      <span class="text-gray-500">Nota Fiscal</span>
+                      <span class="font-semibold text-gray-800"><%= checklist.numeroNotaFiscal || '—' %></span>
+                    </div> -->
+                  </div>
+
+                  <% if (checklist.observacao) { %>
+                    <div class="mt-3">
+                      <div class="text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        Observação
+                      </div>
+                      <div class="text-sm text-gray-800 mt-1 whitespace-pre-line">
+                        <%= checklist.observacao %>
+                      </div>
+                    </div>
+                  <% } %>
+
+                  <% if (checklist.justificativa && String(checklist.justificativa).trim() !== "") { %>
+                    <div class="mt-3">
+                      <div class="text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        Justificativa
+                      </div>
+                      <div class="text-sm text-gray-800 mt-1 whitespace-pre-line">
+                        <%= checklist.justificativa %>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+
+              <!-- Fotos -->
+              <div class="mt-4 border border-gray-200 rounded overflow-hidden">
+                <div style="padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#f9fafb;">
+                  <span style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+                    <i class="fas fa-image mr-1" style="color:#0891b2;"></i> Fotos
+                  </span>
+                </div>
+
+                <div style="padding:16px;">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- Foto nível combustível -->
+                    <div class="border border-gray-200 rounded p-3">
+                      <div class="text-xs font-semibold text-gray-600 mb-2">Nível do combustível</div>
+                      <% if (checklist.fotoNivelCombustivel) { %>
+                        <a href="/uploads/<%= checklist.fotoNivelCombustivel %>" target="_blank" class="block">
+                          <img src="/uploads/<%= checklist.fotoNivelCombustivel %>"
+                               class="rounded w-full"
+                               style="max-height:260px;object-fit:cover;">
+                        </a>
+                        <div class="mt-2 text-xs text-gray-500">
+                          <i class="fas fa-up-right-from-square mr-1"></i> Clique para abrir
+                        </div>
+                      <% } else { %>
+                        <div class="text-sm text-gray-400">—</div>
+                      <% } %>
+                    </div>
+
+                    <!-- Foto nota fiscal -->
+                    <!-- <div class="border border-gray-200 rounded p-3">
+                      <div class="text-xs font-semibold text-gray-600 mb-2">Nota fiscal</div>
+                      <% if (checklist.fotoNotaFiscal) { %>
+                        <a href="/uploads/<%= checklist.fotoNotaFiscal %>" target="_blank" class="block">
+                          <img src="/uploads/<%= checklist.fotoNotaFiscal %>"
+                               class="rounded w-full"
+                               style="max-height:260px;object-fit:cover;">
+                        </a>
+                        <div class="mt-2 text-xs text-gray-500">
+                          <i class="fas fa-up-right-from-square mr-1"></i> Clique para abrir
+                        </div>
+                      <% } else { %>
+                        <div class="text-sm text-gray-400">—</div>
+                      <% } %>
+                    </div> -->
+
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Rodapé do card -->
+            <div style="padding:10px 16px;border-top:1px solid #e5e7eb;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;color:#6b7280;">
+                <i class="fas fa-id-badge mr-1" style="color:#0891b2;"></i>
+                Motorista ID: <strong style="color:#0891b2;"><%= checklist.idMotorista %></strong>
+                • Veículo ID: <strong style="color:#0891b2;"><%= checklist.idVeiculo %></strong>
+              </span>
+
+              <!-- Botão extra (placeholder) -->
+              <button type="button"
+                style="display:inline-flex;align-items:center;gap:6px;padding:7px 18px;background:#111827;color:#fff;font-size:12px;font-weight:600;border:none;border-radius:4px;cursor:pointer;"
+                onclick="alert('Você pode colocar aqui depois: imprimir, exportar, etc.')">
+                <i class="fas fa-bolt"></i> Ação
+              </button>
+            </div>
+
+          </div>
+
+        <% } %>
+
+      </div>
+    </main>
   </div>
+</div>
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </body>
 </html>

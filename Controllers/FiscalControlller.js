@@ -6,6 +6,7 @@ const { Op } = require("sequelize");
 const Checklist = require("../Models/Checklist");
 const Motorista = require("../Models/Motorista");
 const DiaSemana = require("../Models/DiaSemana");
+const Veiculo = require("../Models/Veiculo");
 const VerificaFiscal = require("../Middleware/LoginFiscal"); // seu middleware fiscal
 
 // =======================================================
@@ -126,46 +127,63 @@ router.get("/daily", VerificaFiscal, async (req, res) => {
 
     const rows = [];
     const stats = {
-      expected: 0,
+      esperado: 0,
       completos: 0,
       justificados: 0,
       pendentes: 0,
-      extras: 0,
+      extra: 0,
       na: 0,
     };
 
     for (const m of motoristas) {
       const ds = diaSemanaMap.get(m.id) || null;
       const allowed = isAllowedByDiaSemana(ds, dateISO);
+
       const check = idx.get(`${m.id}__${dateISO}`) || null;
       const kind = resolveStatus(check, allowed);
 
-      if (allowed) stats.expected++;
+      if (allowed) stats.esperado++;
+
       if (kind === "complete") stats.completos++;
       else if (kind === "justified") stats.justificados++;
       else if (kind === "pending") stats.pendentes++;
-      else if (kind === "extra") stats.extras++;
+      else if (kind === "extra") stats.extra++;
       else stats.na++;
 
       rows.push({
-        motorista: m,
+        idMotorista: m.id,
+
+        // ✅ o EJS espera isso direto:
+        nomeCompleto: m.nomeCompleto,
+        email: m.email || "Não informado",
+        telefone: m.telefone || "Não informado",
+        filial: m.filial || "Não informado",
+        cargo: m.cargo || "Não informado",
+
         allowed,
         kind,
-        label: statusLabelForUI(kind),
-        checklistId: check?.id || null,
-        justificativa: check?.justificativa || null,
+
+        // ✅ o EJS usa r.checklist?.id e r.checklist?.justificativa
+        checklist: check
+          ? {
+              id: check.id,
+              justificativa: check.justificativa || null,
+              status: check.status,
+              dataChecklist: check.dataChecklist,
+            }
+          : null,
       });
     }
 
     const feitos = stats.completos + stats.justificados;
-    const taxa = stats.expected > 0 ? Math.round((feitos / stats.expected) * 100) : 0;
+    const taxaConclusao = stats.esperado > 0 ? Math.round((feitos / stats.esperado) * 100) : 0;
 
     return res.render("fiscal-daily", {
       dateISO,
       dateBR: moment(dateISO).format("DD/MM/YYYY"),
       dayName: moment(dateISO).format("dddd"),
       rows,
-      stats: { ...stats, feitos, taxa },
+      stats: { ...stats, feitos, taxaConclusao },
     });
   } catch (err) {
     console.error("❌ daily:", err);
@@ -461,6 +479,63 @@ router.get("/monthly", VerificaFiscal, async (req, res) => {
   } catch (err) {
     console.error("❌ monthly:", err);
     return res.status(500).send("Erro ao carregar visão mensal.");
+  }
+});
+
+// =======================================================
+// ✅ DETALHE: /detalhe/:id
+// =======================================================
+router.get("/detalhe/:id", VerificaFiscal, async (req, res) => {
+  try {
+    setNoCache(res);
+
+    const id = req.params.id;
+
+    const checklist = await Checklist.findByPk(id, {
+      include: [
+        {
+          model: Motorista,
+          as: "motorista",
+          attributes: ["id", "nomeCompleto", "telefone", "email", "cargo", "filial"],
+          include: [{ model: DiaSemana, as: "permissoesDias" }], // ✅ pega permissões
+        },
+        { model: Veiculo, as: "veiculo" },
+      ],
+    });
+
+    if (!checklist) {
+      return res.status(404).render("fiscal-detalhe", {
+        checklist: null,
+        motorista: null,
+        veiculo: null,
+        allowed: false,
+        kind: "na",
+        error: "Checklist não encontrado.",
+      });
+    }
+
+    const motorista = checklist.motorista || null;
+    const veiculo = checklist.veiculo || null;
+
+    const permissoes = motorista?.permissoesDias || null;
+    const dateISO = checklist.dataChecklist; // DATEONLY -> "YYYY-MM-DD"
+
+    const allowed = isAllowedByDiaSemana(permissoes, dateISO);
+
+    // ✅ status verdadeiro respeitando permissões
+    const kind = resolveStatus(checklist, allowed); // complete/justified/pending/extra/na
+
+    return res.render("fiscal-detalhe", {
+      checklist,
+      motorista,
+      veiculo,
+      allowed,
+      kind,
+      error: null,
+    });
+  } catch (err) {
+    console.error("❌ detalhe:", err);
+    return res.status(500).send("Erro ao carregar detalhe.");
   }
 });
 

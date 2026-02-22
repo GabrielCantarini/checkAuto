@@ -1,0 +1,340 @@
+<%- include('../partials/head') %>
+
+<body class="bg-gray-100">
+<div class="flex h-screen">
+  <%- include('../partials/sidebar') %>
+
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-6 py-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-semibold text-gray-800">
+            <i class="fas fa-file-alt mr-2" style="color:#2a9d3f;"></i>
+            Relatório Checklist (KM / Consumo)
+          </h1>
+          <p class="text-xs text-gray-400 mt-0.5">Filtre e exporte em PDF / Excel</p>
+        </div>
+
+        <nav class="text-xs text-gray-400">
+          <a href="/week" class="hover:text-blue-600">Dashboard</a>
+          <span class="mx-1">›</span>
+          <span>Relatório Checklist</span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-auto">
+      <div class="max-w-6xl mx-auto">
+
+        <% if (typeof message !== 'undefined' && message) { %>
+          <div style="margin-bottom:16px;padding:10px 14px;border-radius:4px;border-left:4px solid <%= message.type === 'success' ? '#22c55e' : '#ef4444' %>;background:<%= message.type === 'success' ? '#f0fdf4' : '#fef2f2' %>;font-size:13px;">
+            <strong style="color:<%= message.type === 'success' ? '#166534' : '#991b1b' %>"><%= message.title %></strong>
+            <span style="color:<%= message.type === 'success' ? '#15803d' : '#b91c1c' %>"> — <%= message.text %></span>
+          </div>
+        <% } %>
+
+        <!-- CARD: Filtros -->
+        <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden mb-4">
+          <div class="px-4 py-2 border-b border-gray-100 bg-gray-50">
+            <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+              <i class="fas fa-filter mr-1" style="color:#3b82f6;"></i> Filtros
+            </span>
+          </div>
+
+          <div class="p-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+              <!-- Motorista -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Motorista <span style="color:#ef4444;">*</span>
+                </label>
+                <select id="idMotorista"
+                        style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;background:#fff;">
+                  <option value="">Selecione</option>
+                  <% motoristas.forEach(m => { %>
+                    <option value="<%= m.id %>"><%= m.nomeCompleto %> (ID <%= m.id %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <!-- Veículo -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Veículo <span style="color:#ef4444;">*</span>
+                </label>
+                <select id="idVeiculo"
+                        style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;background:#fff;">
+                  <option value="">Selecione o motorista</option>
+                </select>
+              </div>
+
+              <!-- Tipo combustível -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Tipo de Combustível <span style="color:#ef4444;">*</span>
+                </label>
+                <select id="tipoCombustivel"
+                        style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;background:#fff;">
+                  <option value="Gasolina">Gasolina</option>
+                  <option value="Etanol">Etanol</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Gas">Gás / GNV</option>
+                </select>
+              </div>
+
+              <!-- Preço -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Preço Combustível (R$) <span style="color:#ef4444;">*</span>
+                </label>
+                <input id="precoCombustivel" type="number" step="0.01" min="0"
+                       placeholder="Ex.: 5.79"
+                       style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;">
+              </div>
+
+              <!-- Data início -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Data Início <span style="color:#ef4444;">*</span>
+                </label>
+                <input id="dataInicio" type="date"
+                       style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;">
+              </div>
+
+              <!-- Data fim -->
+              <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">
+                  Data Fim <span style="color:#ef4444;">*</span>
+                </label>
+                <input id="dataFim" type="date"
+                       style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:4px;font-size:13px;box-sizing:border-box;">
+              </div>
+
+            </div>
+
+            <!-- Botões -->
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="btnGerar" type="button"
+                      style="padding:7px 18px;background:#2a9d3f;color:#fff;font-size:13px;font-weight:600;border:none;border-radius:4px;cursor:pointer;">
+                <i class="fas fa-search mr-1"></i> Gerar / Visualizar
+              </button>
+
+              <a id="btnExcel" href="#"
+                 style="padding:7px 18px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:13px;border-radius:4px;cursor:pointer;text-decoration:none;opacity:.6;pointer-events:none;">
+                <i class="fas fa-file-excel mr-1" style="color:#16a34a;"></i> Exportar Excel
+              </a>
+
+              <a id="btnPdf" href="#"
+                 style="padding:7px 18px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:13px;border-radius:4px;cursor:pointer;text-decoration:none;opacity:.6;pointer-events:none;">
+                <i class="fas fa-file-pdf mr-1" style="color:#ef4444;"></i> Exportar PDF
+              </a>
+
+              <span id="msg" style="font-size:12px;color:#9ca3af;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD: Resultado -->
+        <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+          <div class="px-4 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+            <span style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">
+              <i class="fas fa-table mr-1" style="color:#8b5cf6;"></i> Resultado
+            </span>
+            <div id="totaisBox" style="font-size:12px;color:#374151;"></div>
+          </div>
+
+          <div class="p-4 overflow-auto">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
+                  <th style="text-align:left;padding:8px;">Data</th>
+                  <th style="text-align:left;padding:8px;">Dia</th>
+                  <th style="text-align:right;padding:8px;">KM</th>
+                  <th style="text-align:right;padding:8px;">KM Ant.</th>
+                  <th style="text-align:right;padding:8px;">KM Rodado</th>
+                  <th style="text-align:center;padding:8px;">Estrada</th>
+                  <th style="text-align:center;padding:8px;">Cidade</th>
+                  <th style="text-align:right;padding:8px;">Autonomia</th>
+                  <th style="text-align:right;padding:8px;">Litros</th>
+                  <th style="text-align:right;padding:8px;">Custo</th>
+                  <th style="text-align:left;padding:8px;">Obs</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRelatorio">
+                <tr>
+                  <td colspan="11" style="padding:12px;color:#9ca3af;">
+                    Preencha os filtros e clique em “Gerar”.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  input:focus, select:focus { outline:none; border-color:#2a9d3f !important; box-shadow:0 0 0 2px rgba(42,157,63,.15); }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function toBRL(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return '';
+    return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  }
+  function to2(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return '';
+    return v.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+
+  async function carregarVeiculos(idMotorista) {
+    $('idVeiculo').innerHTML = '<option value="">Carregando...</option>';
+    const r = await fetch(`/api/motoristas/${idMotorista}/veiculos`);
+    const data = await r.json();
+    if (!data.ok) {
+      $('idVeiculo').innerHTML = '<option value="">Erro ao carregar</option>';
+      return;
+    }
+    if (!data.veiculos.length) {
+      $('idVeiculo').innerHTML = '<option value="">Sem veículos</option>';
+      return;
+    }
+    $('idVeiculo').innerHTML = '<option value="">Selecione</option>' + data.veiculos.map(v =>
+      `<option value="${v.id}">${v.numeroPlaca} - ${v.marcaModelo || ''}</option>`
+    ).join('');
+  }
+
+  function montarQuery() {
+    const idMotorista = $('idMotorista').value;
+    const idVeiculo = $('idVeiculo').value;
+    const dataInicio = $('dataInicio').value;
+    const dataFim = $('dataFim').value;
+    const tipoCombustivel = $('tipoCombustivel').value;
+    const precoCombustivel = $('precoCombustivel').value;
+
+    const params = new URLSearchParams({
+      idMotorista,
+      idVeiculo,
+      dataInicio,
+      dataFim,
+      tipoCombustivel,
+      precoCombustivel
+    });
+    return params.toString();
+  }
+
+  function habilitarExports(enable) {
+    const excel = $('btnExcel');
+    const pdf = $('btnPdf');
+
+    if (!enable) {
+      excel.style.opacity = '.6';
+      pdf.style.opacity = '.6';
+      excel.style.pointerEvents = 'none';
+      pdf.style.pointerEvents = 'none';
+      excel.href = '#';
+      pdf.href = '#';
+      return;
+    }
+
+    excel.style.opacity = '1';
+    pdf.style.opacity = '1';
+    excel.style.pointerEvents = 'auto';
+    pdf.style.pointerEvents = 'auto';
+
+    const q = montarQuery();
+    excel.href = `/relatorios/checklist/excel?${q}`;
+    pdf.href = `/relatorios/checklist/pdf?${q}`;
+  }
+
+  async function gerar() {
+    $('msg').textContent = 'Gerando...';
+    habilitarExports(false);
+
+    const q = montarQuery();
+    const r = await fetch(`/api/relatorios/checklist?${q}`);
+    const data = await r.json();
+
+    if (!data.ok) {
+      $('msg').textContent = data.error || 'Erro';
+      $('tbodyRelatorio').innerHTML = `<tr><td colspan="11" style="padding:12px;color:#ef4444;">${data.error || 'Erro ao gerar'}</td></tr>`;
+      $('totaisBox').textContent = '';
+      return;
+    }
+
+    const rel = data.relatorio;
+    const rows = rel.linhas || [];
+
+    if (!rows.length) {
+      $('tbodyRelatorio').innerHTML = `<tr><td colspan="11" style="padding:12px;color:#9ca3af;">Nenhum checklist no período (ou dias filtrados pela semana).</td></tr>`;
+      $('totaisBox').textContent = '';
+      $('msg').textContent = 'Sem dados.';
+      return;
+    }
+
+    $('tbodyRelatorio').innerHTML = rows.map(l => `
+      <tr style="border-bottom:1px solid #f1f5f9;">
+        <td style="padding:8px;">${l.data}</td>
+        <td style="padding:8px;text-transform:capitalize;">${l.diaSemana}</td>
+        <td style="padding:8px;text-align:right;">${l.km ?? ''}</td>
+        <td style="padding:8px;text-align:right;">${l.kmAnterior ?? ''}</td>
+        <td style="padding:8px;text-align:right;font-weight:600;">${l.kmRodado != null ? to2(l.kmRodado) : ''}</td>
+        <td style="padding:8px;text-align:center;">${l.estrada ? 'Sim' : 'Não'}</td>
+        <td style="padding:8px;text-align:center;">${l.cidade ? 'Sim' : 'Não'}</td>
+        <td style="padding:8px;text-align:right;">${l.autonomiaUsada != null ? to2(l.autonomiaUsada) : ''}</td>
+        <td style="padding:8px;text-align:right;">${l.litrosEstimados != null ? to2(l.litrosEstimados) : ''}</td>
+        <td style="padding:8px;text-align:right;">${l.custoEstimado != null ? toBRL(l.custoEstimado) : ''}</td>
+        <td style="padding:8px;">${l.observacao ?? ''}</td>
+      </tr>
+    `).join('');
+
+    $('totaisBox').innerHTML =
+      `<strong>${rel.motorista.nomeCompleto}</strong> — Placa <strong>${rel.veiculo.numeroPlaca}</strong>
+       | KM: <strong>${to2(rel.totais.kmRodado)}</strong>
+       | Litros: <strong>${to2(rel.totais.litrosEstimados)}</strong>
+       | Custo: <strong>${toBRL(rel.totais.custoEstimado)}</strong>`;
+
+    $('msg').textContent = 'OK';
+    habilitarExports(true);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    $('idMotorista').addEventListener('change', async (e) => {
+      const id = e.target.value;
+      habilitarExports(false);
+      $('tbodyRelatorio').innerHTML = `<tr><td colspan="11" style="padding:12px;color:#9ca3af;">Selecione filtros e clique em “Gerar”.</td></tr>`;
+      $('totaisBox').textContent = '';
+      if (id) await carregarVeiculos(id);
+    });
+
+    $('btnGerar').addEventListener('click', () => {
+      const reqs = ['idMotorista','idVeiculo','dataInicio','dataFim','tipoCombustivel','precoCombustivel'];
+      for (const r of reqs) {
+        if (!$(r).value) {
+          $('msg').textContent = 'Preencha todos os campos.';
+          return;
+        }
+      }
+      gerar();
+    });
+
+    // default: mês atual
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2,'0');
+    $('dataInicio').value = `${yyyy}-${mm}-01`;
+    $('dataFim').value = `${yyyy}-${mm}-${String(new Date(yyyy, now.getMonth()+1, 0).getDate()).padStart(2,'0')}`;
+  });
+</script>
+</body>
+</html>

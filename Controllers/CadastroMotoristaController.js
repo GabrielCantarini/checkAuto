@@ -212,31 +212,37 @@ router.get('/editar-motorista/:id', async (req, res) => {
   }
 });
 
-// NOVA ROTA: Atualizar motorista (POST)
+// NOVA ROTA: Atualizar motorista (POST) — COMPLETA (corrigida)
 router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req, res) => {
+  let motorista = null;
+
   try {
-    const motoristaId = req.params.id;
+    const motoristaId = Number(req.params.id);
+
     const {
-      nome, celular, cnh, cpf: cpfBody, filial, funcaoCargo, email
+      nome,
+      celular,
+      cnh,
+      cpf: cpfBody,
+      filial,
+      funcaoCargo,
+      email,
+      tipoConta
     } = req.body;
 
     console.log('📝 Atualizando motorista ID:', motoristaId);
 
     // Buscar motorista existente
-    const motorista = await Motorista.findByPk(motoristaId);
+    motorista = await Motorista.findByPk(motoristaId);
     if (!motorista) {
       return res.render('editarMotorista', {
         motorista: { id: motoristaId },
-        message: {
-          type: 'error',
-          title: 'Erro!',
-          text: 'Motorista não encontrado.'
-        }
+        message: { type: 'error', title: 'Erro!', text: 'Motorista não encontrado.' }
       });
     }
 
-    // Validações básicas
-    if (!nome || !celular || !cnh || !cpfBody || !funcaoCargo || !email) {
+    // Validações básicas (mantendo seu comportamento: campos obrigatórios)
+    if (!nome || !celular || !cnh || !cpfBody || !funcaoCargo || !email || !tipoConta) {
       return res.render('editarMotorista', {
         motorista,
         message: {
@@ -247,11 +253,28 @@ router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req,
       });
     }
 
+    // Normalizações
+    const emailNormalizado = String(email).toLowerCase().trim();
+    const cnhNormalizada = String(cnh).trim().toUpperCase();
+    const cpfSomenteNumeros = String(cpfBody).replace(/\D/g, '');
+    const telefoneSomenteNumeros = String(celular).replace(/\D/g, '');
+
+    // Validação do tipoConta (segurança)
+    const tipoContaNormalizado = String(tipoConta).toUpperCase().trim();
+    if (!['M', 'F'].includes(tipoContaNormalizado)) {
+      return res.render('editarMotorista', {
+        motorista,
+        message: {
+          type: 'error',
+          title: 'Tipo de Conta inválido!',
+          text: 'Tipo de conta deve ser M (Motorista) ou F (Fiscal).'
+        }
+      });
+    }
+
     // Validação e formatação do CPF
     const { cpf } = require('cpf-cnpj-validator');
-    const cpfFormatado = cpfBody.replace(/[.\-]/g, '');
-
-    if (!cpf.isValid(cpfFormatado)) {
+    if (!cpf.isValid(cpfSomenteNumeros)) {
       return res.render('editarMotorista', {
         motorista,
         message: {
@@ -262,82 +285,84 @@ router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req,
       });
     }
 
-    // Verificar duplicatas (exceto o próprio motorista)
-    const verificaCPF = await Motorista.findOne({
+    // ✅ Duplicatas (exceto o próprio motorista)
+    const cpfEmUso = await Motorista.findOne({
       where: {
-        CPF: cpfFormatado,
+        CPF: cpfSomenteNumeros,
         id: { [Op.ne]: motoristaId }
       }
     });
 
-    if (verificaCPF) {
+    if (cpfEmUso) {
+      console.log('⚠️ CPF em uso por outro motorista:', { id: cpfEmUso.id, CPF: cpfEmUso.CPF });
       return res.render('editarMotorista', {
         motorista,
         message: {
           type: 'error',
           title: 'CPF Já Cadastrado!',
-          text: 'Este CPF já está sendo usado por outro motorista.'
+          text: `Este CPF já está sendo usado por outro motorista (ID ${cpfEmUso.id}).`
         }
       });
     }
 
-    const verificaEmail = await Motorista.findOne({
+    const emailEmUso = await Motorista.findOne({
       where: {
-        email: email.toLowerCase(),
+        email: emailNormalizado,
         id: { [Op.ne]: motoristaId }
       }
     });
 
-    if (verificaEmail) {
+    if (emailEmUso) {
       return res.render('editarMotorista', {
         motorista,
         message: {
           type: 'error',
           title: 'Email Já Cadastrado!',
-          text: 'Este email já está sendo usado por outro motorista.'
+          text: `Este email já está sendo usado por outro motorista (ID ${emailEmUso.id}).`
         }
       });
     }
 
-    const verificaCNH = await Motorista.findOne({
+    const cnhEmUso = await Motorista.findOne({
       where: {
-        CNH: cnh,
+        CNH: cnhNormalizada,
         id: { [Op.ne]: motoristaId }
       }
     });
 
-    if (verificaCNH) {
+    if (cnhEmUso) {
       return res.render('editarMotorista', {
         motorista,
         message: {
           type: 'error',
           title: 'CNH Já Cadastrada!',
-          text: 'Esta CNH já está sendo usada por outro motorista.'
+          text: `Esta CNH já está sendo usada por outro motorista (ID ${cnhEmUso.id}).`
         }
       });
     }
 
     // Processar nova imagem se enviada
     let caminhoFotoFinal = motorista.fotoPerfil;
+
     if (req.file) {
       try {
         console.log('🖼️ Processando nova imagem...');
-        
+
         const dataAtual = moment().format('YYYY-MM-DD');
         const nomeArquivoFinal = `motorista-${dataAtual}-${Date.now()}.jpg`;
         const caminhoFinal = path.join('public/img/profile/motorista/', nomeArquivoFinal);
-        
+
         await sharp(req.file.path)
           .resize(400, 400, { fit: 'cover', position: 'center' })
           .jpeg({ quality: 80, progressive: true })
           .toFile(caminhoFinal);
 
-        // Deletar arquivo temporário
+        // Deletar arquivo temporário (upload)
         fs.unlink(req.file.path, err => {
           if (err) console.error('Erro ao deletar imagem temporária:', err);
         });
 
-        // Deletar imagem antiga se existir
+        // Deletar imagem antiga (se existir e não for padrão)
         if (motorista.fotoPerfil && motorista.fotoPerfil !== '/img/background/semFoto.jpg') {
           const caminhoImagemAntiga = path.join('public', motorista.fotoPerfil);
           if (fs.existsSync(caminhoImagemAntiga)) {
@@ -349,9 +374,17 @@ router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req,
 
         caminhoFotoFinal = `/img/profile/motorista/${nomeArquivoFinal}`;
         console.log('✅ Nova imagem processada:', caminhoFotoFinal);
-        
-      } catch (error) {
-        console.error('❌ Erro ao processar nova imagem:', error);
+
+      } catch (imgError) {
+        console.error('❌ Erro ao processar nova imagem:', imgError);
+
+        // tenta deletar upload se sobrou
+        if (req.file && req.file.path) {
+          fs.unlink(req.file.path, err => {
+            if (err) console.error('Erro ao deletar imagem upload após falha:', err);
+          });
+        }
+
         return res.render('editarMotorista', {
           motorista,
           message: {
@@ -363,22 +396,20 @@ router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req,
       }
     }
 
-    // Atualizar motorista
+    // ✅ Atualizar motorista
     await motorista.update({
-      nomeCompleto: nome.trim().toUpperCase(),
-      telefone: celular.replace(/\D/g, ''),
-      CNH: cnh.trim().toUpperCase(),
-      filial: filial || null,
-      email: email.toLowerCase().trim(),
-      cargo: funcaoCargo.trim().toUpperCase(),
-      CPF: cpfFormatado,
-      fotoPerfil: caminhoFotoFinal
+      nomeCompleto: String(nome).trim().toUpperCase(),
+      telefone: telefoneSomenteNumeros,
+      CNH: cnhNormalizada,
+      filial: filial ? String(filial).trim() : null,
+      email: emailNormalizado,
+      cargo: String(funcaoCargo).trim().toUpperCase(),
+      CPF: cpfSomenteNumeros,
+      fotoPerfil: caminhoFotoFinal,
+      tipoConta: tipoContaNormalizado
     });
 
-    console.log('✅ Motorista atualizado com sucesso:', {
-      id: motorista.id,
-      nome: motorista.nomeCompleto
-    });
+    console.log('✅ Motorista atualizado com sucesso:', { id: motorista.id, nome: motorista.nomeCompleto });
 
     const message = encodeURIComponent(JSON.stringify({
       type: 'success',
@@ -386,25 +417,21 @@ router.post('/atualizar-motorista/:id', upload.single('fotoPerfil'), async (req,
       text: `Motorista ${nome} atualizado com sucesso!`
     }));
 
-    res.redirect(`/listar-motoristas?message=${message}`);
+    return res.redirect(`/listar-motoristas?message=${message}`);
 
   } catch (error) {
     console.error('❌ Erro ao atualizar motorista:', error);
-    
+
+    // limpa upload se deu erro
     if (req.file && req.file.path) {
       fs.unlink(req.file.path, err => {
         if (err) console.error('Erro ao deletar imagem:', err);
       });
     }
 
-    const motorista = await Motorista.findByPk(req.params.id);
-    res.render('editarMotorista', {
+    return res.render('editarMotorista', {
       motorista: motorista || { id: req.params.id },
-      message: {
-        type: 'error',
-        title: 'Erro!',
-        text: 'Erro interno do servidor.'
-      }
+      message: { type: 'error', title: 'Erro!', text: 'Erro interno do servidor.' }
     });
   }
 });
@@ -718,6 +745,48 @@ router.post('/cad-motorista', upload.single('fotoPerfil'), async (req, res) => {
         text: 'Erro interno do servidor. Tente novamente.'
       }
     });
+  }
+});
+
+// ✅ API: buscar motoristas (autocomplete)
+router.get('/api/motoristas/search', async (req, res) => {
+  try {
+    const q = (req.query.q || '').trim();
+
+    if (q.length < 2) return res.json([]);
+
+    const motoristas = await Motorista.findAll({
+      where: {
+        nomeCompleto: { [Op.like]: `%${q}%` }
+      },
+      limit: 10,
+      order: [['nomeCompleto', 'ASC']],
+      attributes: ['id', 'nomeCompleto', 'filial', 'cargo', 'fotoPerfil'] // ✅ IMPORTANTE
+    });
+
+    // ✅ normaliza pra garantir que venha com /img...
+    const payload = motoristas.map(m => {
+      let foto = m.fotoPerfil;
+
+      // se vier "public/img/..." vira "/img/..."
+      if (foto && foto.startsWith('public/')) foto = foto.replace(/^public/, '');
+
+      // se vier "img/..." vira "/img/..."
+      if (foto && !foto.startsWith('/')) foto = '/' + foto;
+
+      return {
+        id: m.id,
+        nomeCompleto: m.nomeCompleto,
+        filial: m.filial,
+        cargo: m.cargo,
+        fotoPerfil: foto
+      };
+    });
+
+    return res.json(payload);
+  } catch (err) {
+    console.error('❌ Erro /api/motoristas/search:', err);
+    return res.status(500).json([]);
   }
 });
 
