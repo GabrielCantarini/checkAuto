@@ -16,7 +16,7 @@ const dbConfig = require('./Database/dbMysql');
 // =======================================
 
 app.use(session({
-  secret: 'cp@Al%B@b$$MXsMSj391AAAAAz',
+  secret: 'cp@Al%B@b$$MXsMSj391AAAAAz929',
   resave: false,
   saveUninitialized: false, //
   cookie: {
@@ -42,6 +42,7 @@ const CadastroController = require('./Controllers/CadastroController');
 const LogoutController = require('./Controllers/LogoutController');
 const CriarCheckListController = require('./Controllers/CriarCheckListController');
 const DiaSemanaController = require('./Controllers/DiaSemanaController');
+const RelatorioCicloController = require('./Controllers/RelatorioCicloController');
 
 // =======================================
 //      IMPORTAR MODELS
@@ -136,9 +137,11 @@ app.use("/", LogoutController);
 app.use("/", Login, FiscalController);
 app.use("/", Login, CadastroMotorista);
 app.use("/", Login, RelatorioController); 
+app.use("/", Login, RelatorioCicloController);
 app.use("/", Login, VeiculoController);
 app.use("/", Login, CriarCheckListController);
 app.use("/", Login, DiaSemanaController);
+
 
 
 // =======================================

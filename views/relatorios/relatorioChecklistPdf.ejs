@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Relatório Checklist</title>
+
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color:#111827; margin:0; font-size:11px; }
+
+  .header {
+    border: 1px solid #e5e7eb;
+    padding: 10px 12px;
+    border-radius: 8px;
+    display:flex; gap:12px; align-items:center;
+  }
+  .brand {
+    width:44px;height:44px;border-radius:10px;
+    background: linear-gradient(135deg,#2563eb,#1d4ed8);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:16px;
+  }
+  .titleBox { flex:1; }
+  .titleBox h1 { margin:0; font-size:16px; }
+  .titleBox .sub { margin-top:2px; color:#6b7280; font-size:10px; }
+
+  .metaTop { text-align:right; color:#6b7280; font-size:10px; line-height:1.3; }
+
+  .infoGrid {
+    margin-top:10px;
+    border:1px solid #e5e7eb;border-radius:8px;
+    padding:10px 12px;
+    display:grid;
+    grid-template-columns: 1.5fr 1.2fr 1.3fr;
+    gap:10px;
+  }
+  .label { color:#6b7280; font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; }
+  .value { margin-top:2px; font-size:11px; font-weight:700; }
+  .muted { color:#6b7280; font-weight:600; font-size:10px; }
+
+  .badges { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+  .badge {
+    display:inline-block; padding:3px 8px; border-radius:999px;
+    font-size:10px; font-weight:700;
+    background:#f3f4f6; border:1px solid #e5e7eb;
+  }
+  .ok { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+  .warn { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+
+  .tableWrap { margin-top:10px; border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  thead th {
+    background:#111827; color:#fff; padding:7px 6px;
+    font-size:10px; text-align:center;
+  }
+  tbody td { border-top:1px solid #e5e7eb; padding:6px 6px; text-align:center; vertical-align:top; }
+  tbody tr:nth-child(even) td { background:#f9fafb; }
+  td.left { text-align:left; }
+  td.right { text-align:right; }
+
+  .totals {
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:10px;
+  }
+  .card { border:1px solid #e5e7eb; border-radius:8px; padding:10px 12px; }
+  .card .big { margin-top:3px; font-size:14px; font-weight:800; }
+</style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="brand">GF</div>
+    <div class="titleBox">
+      <h1>Relatório Checklist • Consumo e Fora de Serviço</h1>
+      <div class="sub">Diferença entre checklists para cobrança de KM fora do serviço</div>
+    </div>
+    <div class="metaTop">
+      <div><strong>Gerado em:</strong> <%= (generatedAt ? new Date(generatedAt) : new Date()).toLocaleString("pt-BR") %></div>
+      <div class="muted">Sistema Gestão Frota</div>
+    </div>
+  </div>
+
+  <div class="infoGrid">
+    <div>
+      <div class="label">Motorista</div>
+      <div class="value"><%= relatorio.motorista.nomeCompleto %></div>
+      <div class="muted">CPF: <%= relatorio.motorista.CPF %> • Filial: <%= relatorio.motorista.filial %></div>
+    </div>
+
+    <div>
+      <div class="label">Veículo</div>
+      <div class="value"><%= relatorio.veiculo.numeroPlaca %></div>
+      <div class="muted"><%= relatorio.veiculo.marcaModelo || "—" %></div>
+      <div class="muted" style="margin-top:6px;">
+        <strong>Médias (Km/L)</strong><br/>
+        Cidade: Gas <%= relatorio.veiculo.mediasConsumo.cidade.gasolina ?? "—" %> • Et <%= relatorio.veiculo.mediasConsumo.cidade.etanol ?? "—" %> • Di <%= relatorio.veiculo.mediasConsumo.cidade.diesel ?? "—" %> • GNV <%= relatorio.veiculo.mediasConsumo.cidade.gnv ?? "—" %><br/>
+        Estrada: Gas <%= relatorio.veiculo.mediasConsumo.estrada.gasolina ?? "—" %> • Et <%= relatorio.veiculo.mediasConsumo.estrada.etanol ?? "—" %> • Di <%= relatorio.veiculo.mediasConsumo.estrada.diesel ?? "—" %> • GNV <%= relatorio.veiculo.mediasConsumo.estrada.gnv ?? "—" %>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Período e cálculo</div>
+      <div class="value"><%= relatorio.filtros.dataInicio %> → <%= relatorio.filtros.dataFim %></div>
+      <div class="badges">
+        <span class="badge"><%= relatorio.filtros.tipoCombustivel %></span>
+        <span class="badge"><%= fmtBRL(relatorio.filtros.precoCombustivel) %></span>
+        <% if (relatorio.filtros.somenteCompletos) { %>
+          <span class="badge ok">Somente completos</span>
+        <% } else { %>
+          <span class="badge warn">Inclui pendências</span>
+        <% } %>
+      </div>
+      <div class="muted" style="margin-top:6px;">
+        Fora de serviço = diferença entre checklists quando existem dias bloqueados no intervalo.
+      </div>
+    </div>
+  </div>
+
+  <div class="totals">
+    <div class="card">
+      <div class="label">KM total (diferença)</div>
+      <div class="big"><%= fmtNum(relatorio.totais.kmRodado) %></div>
+      <div class="muted">Dias considerados: <%= relatorio.totais.diasConsiderados %></div>
+    </div>
+    <div class="card">
+      <div class="label">Custo total estimado</div>
+      <div class="big"><%= fmtBRL(relatorio.totais.custoEstimado) %></div>
+      <div class="muted">Litros total: <%= fmtNum(relatorio.totais.litrosEstimados) %></div>
+    </div>
+    <div class="card">
+      <div class="label">Fora de serviço (cobrança)</div>
+      <div class="big"><%= fmtNum(relatorio.totais.kmForaServico) %> km</div>
+      <div class="muted">Custo fora: <%= fmtBRL(relatorio.totais.custoForaServico) %> • Litros fora: <%= fmtNum(relatorio.totais.litrosForaServico) %></div>
+    </div>
+  </div>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:70px;">Data</th>
+          <th style="width:70px;">Dia</th>
+          <th style="width:70px;">KM</th>
+          <th style="width:75px;">KM Ant.</th>
+          <th style="width:70px;">KM Rod.</th>
+
+          <th style="width:80px;">Dias bloqueados</th>
+          <th style="width:75px;">KM Fora</th>
+          <th style="width:75px;">Litros Fora</th>
+          <th style="width:90px;">Custo Fora</th>
+
+          <th style="width:55px;">Estrada</th>
+          <th style="width:55px;">Cidade</th>
+          <th style="width:70px;">Autonomia</th>
+          <th style="width:70px;">Litros</th>
+          <th style="width:90px;">Custo</th>
+          <th>Obs</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% relatorio.linhas.forEach(function(l){ %>
+          <tr>
+            <td><%= l.data %></td>
+            <td><%= l.diaSemana %></td>
+            <td class="right"><%= l.km ?? "" %></td>
+            <td class="right"><%= l.kmAnterior ?? "" %></td>
+            <td class="right"><%= l.kmRodado ?? "" %></td>
+
+            <td><%= l.diasBloqueadosNoMeio ?? "" %></td>
+            <td class="right"><%= l.kmForaServico ?? "" %></td>
+            <td class="right"><%= l.litrosForaServico != null ? fmtNum(l.litrosForaServico) : "" %></td>
+            <td class="right"><%= l.custoForaServico != null ? fmtBRL(l.custoForaServico) : "" %></td>
+
+            <td><%= l.estrada ? "Sim" : "Não" %></td>
+            <td><%= l.cidade ? "Sim" : "Não" %></td>
+            <td class="right"><%= l.autonomiaUsada ?? "" %></td>
+            <td class="right"><%= l.litrosEstimados != null ? fmtNum(l.litrosEstimados) : "" %></td>
+            <td class="right"><%= l.custoEstimado != null ? fmtBRL(l.custoEstimado) : "" %></td>
+            <td class="left"><%= l.observacao || "" %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

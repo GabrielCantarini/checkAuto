@@ -1,0 +1,305 @@
+<%- include('../partials/head') %>
+
+<body class="bg-gray-100">
+<div class="flex h-screen">
+  <%- include('../partials/sidebar') %>
+
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <header class="bg-white border-b border-gray-200 px-6 py-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-semibold text-gray-800">
+            <i class="fas fa-file-alt mr-2" style="color:#f59e0b;"></i>
+            Relatório Checklist — Uso Fora de Serviço
+          </h1>
+          <p class="text-xs text-gray-400 mt-0.5">
+            Calcula KM rodado, KM fora (gap em dias bloqueados), litros e custo por autonomia cidade/estrada.
+          </p>
+        </div>
+        <nav class="text-xs text-gray-400">
+          <a href="/week" class="hover:text-blue-600">Dashboard</a>
+          <span class="mx-1">›</span>
+          <span>Relatórios</span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto">
+
+        <div class="bg-white border border-gray-200 rounded shadow-sm p-4 mb-4">
+          <form id="filtroForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Motorista</label>
+              <select id="motoristaId" class="w-full border rounded px-3 py-2 text-sm bg-white">
+                <option value="todos">TODOS</option>
+                <% motoristas.forEach(m => { %>
+                  <option value="<%= m.id %>"><%= m.nomeCompleto %> <% if (m.filial) { %> — Filial <%= m.filial %><% } %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Data início</label>
+              <input id="dataInicio" type="date" class="w-full border rounded px-3 py-2 text-sm" required />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Data fim</label>
+              <input id="dataFim" type="date" class="w-full border rounded px-3 py-2 text-sm" required />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Preço único (opcional)</label>
+              <input id="precoUnico" type="number" step="0.01" min="0" placeholder="ex: 5.79"
+                     class="w-full border rounded px-3 py-2 text-sm" />
+              <p class="text-[11px] text-gray-400 mt-1">Se preencher, vale para todos combustíveis.</p>
+            </div>
+
+            <div class="md:col-span-1 flex items-end">
+              <button type="submit"
+                      class="w-full bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded">
+                <i class="fas fa-search mr-2"></i>Gerar
+              </button>
+            </div>
+
+            <div class="md:col-span-6 grid grid-cols-1 md:grid-cols-4 gap-3 mt-2">
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Preço Gasolina</label>
+                <input id="precoGasolina" type="number" step="0.01" min="0" placeholder="ex: 5.79"
+                       class="w-full border rounded px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Preço Etanol</label>
+                <input id="precoEtanol" type="number" step="0.01" min="0" placeholder="ex: 3.99"
+                       class="w-full border rounded px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Preço Diesel</label>
+                <input id="precoDiesel" type="number" step="0.01" min="0" placeholder="ex: 6.25"
+                       class="w-full border rounded px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Preço GNV</label>
+                <input id="precoGNV" type="number" step="0.01" min="0" placeholder="ex: 4.50"
+                       class="w-full border rounded px-3 py-2 text-sm" />
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a id="btnExcel" href="#" class="opacity-50 pointer-events-none bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-2 rounded">
+              <i class="fas fa-file-excel mr-2"></i>Excel
+            </a>
+            <a id="btnPdf" href="#" class="opacity-50 pointer-events-none bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded">
+              <i class="fas fa-file-pdf mr-2"></i>PDF (A4)
+            </a>
+          </div>
+        </div>
+
+        <!-- Resumo geral -->
+        <div id="resumoGeral" class="hidden bg-white border border-gray-200 rounded shadow-sm p-4 mb-4"></div>
+
+        <!-- Conteúdo -->
+        <div id="resultado"></div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function qsFromFilters() {
+    const params = new URLSearchParams();
+    params.set("motoristaId", $("motoristaId").value);
+    params.set("dataInicio", $("dataInicio").value);
+    params.set("dataFim", $("dataFim").value);
+
+    if ($("precoUnico").value) params.set("precoUnico", $("precoUnico").value);
+    if ($("precoGasolina").value) params.set("precoGasolina", $("precoGasolina").value);
+    if ($("precoEtanol").value) params.set("precoEtanol", $("precoEtanol").value);
+    if ($("precoDiesel").value) params.set("precoDiesel", $("precoDiesel").value);
+    if ($("precoGNV").value) params.set("precoGNV", $("precoGNV").value);
+
+    return params.toString();
+  }
+
+  function enableExports() {
+    const qs = qsFromFilters();
+    $("btnExcel").href = "/relatorios/checklist/excel?" + qs;
+    $("btnPdf").href = "/relatorios/checklist/pdf?" + qs;
+    $("btnExcel").classList.remove("opacity-50","pointer-events-none");
+    $("btnPdf").classList.remove("opacity-50","pointer-events-none");
+  }
+
+  function money(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "-";
+    return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function num(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "-";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function render(relatorio) {
+    const box = $("resultado");
+    const resumo = $("resumoGeral");
+
+    // resumo geral
+    resumo.classList.remove("hidden");
+    resumo.innerHTML = `
+      <div class="flex flex-wrap gap-4 items-center justify-between">
+        <div>
+          <div class="text-xs text-gray-500">Período</div>
+          <div class="text-sm font-semibold">${relatorio.filtros.dataInicio} até ${relatorio.filtros.dataFim}</div>
+        </div>
+
+        <div>
+          <div class="text-xs text-gray-500">KM Rodado</div>
+          <div class="text-sm font-semibold">${num(relatorio.totaisGeral.kmRodado)}</div>
+        </div>
+
+        <div>
+          <div class="text-xs text-gray-500">KM Fora (cobrar)</div>
+          <div class="text-sm font-semibold text-red-600">${num(relatorio.totaisGeral.kmFora)}</div>
+        </div>
+
+        <div>
+          <div class="text-xs text-gray-500">Custo Total (estimado)</div>
+          <div class="text-sm font-semibold">${money(relatorio.totaisGeral.custoTotal)}</div>
+        </div>
+
+        <div>
+          <div class="text-xs text-gray-500">Custo Fora (estimado)</div>
+          <div class="text-sm font-semibold text-red-600">${money(relatorio.totaisGeral.custoFora)}</div>
+        </div>
+      </div>
+      <p class="text-xs text-gray-400 mt-2">
+        “KM Fora” é o km rodado em intervalos que envolveram dias bloqueados nas permissões do motorista (ex: domingo → segunda).
+      </p>
+    `;
+
+    // grupos
+    if (!relatorio.grupos || !relatorio.grupos.length) {
+      box.innerHTML = `<div class="bg-white border border-gray-200 rounded p-4 text-sm text-gray-600">Nenhum resultado.</div>`;
+      return;
+    }
+
+    box.innerHTML = relatorio.grupos.map(g => {
+      const header = `
+        <div class="bg-white border border-gray-200 rounded shadow-sm overflow-hidden mb-4">
+          <div class="px-4 py-3 border-b bg-gray-50">
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+              <div>
+                <div class="text-sm font-semibold text-gray-800">
+                  ${g.motorista.nomeCompleto} <span class="text-xs text-gray-400">(${g.motorista.filial || "-"})</span>
+                </div>
+                <div class="text-xs text-gray-500">
+                  Veículo: <b>${g.veiculo.numeroPlaca}</b> — ${g.veiculo.marcaModelo || "-"} — Cor: ${g.veiculo.cor || "-"}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-gray-500">KM Fora (cobrar)</div>
+                <div class="text-sm font-semibold text-red-600">${num(g.totais.kmFora)}</div>
+                <div class="text-xs text-gray-500 mt-1">Custo Fora (estimado)</div>
+                <div class="text-sm font-semibold text-red-600">${money(g.totais.custoFora)}</div>
+              </div>
+            </div>
+          </div>
+      `;
+
+      const rows = g.linhas.map(l => `
+        <tr class="border-t">
+          <td class="px-3 py-2 text-xs">${l.data}</td>
+          <td class="px-3 py-2 text-xs">${l.diaSemana}</td>
+          <td class="px-3 py-2 text-xs">${(l.permitidoDia == null) ? "—" : (l.permitidoDia ? "OK" : "<span class='text-red-600 font-semibold'>BLOQ</span>")}</td>
+          <td class="px-3 py-2 text-xs">${l.km ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.kmAnterior ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.kmRodado ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.kmFora ? "<span class='text-red-600 font-semibold'>"+l.kmFora+"</span>" : "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.estrada ? "estrada" : "cidade"}</td>
+          <td class="px-3 py-2 text-xs">${l.fuel ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.autonomiaUsada ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.precoUsado ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.litros ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.custo ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.litrosFora ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.custoFora ?? "-"}</td>
+          <td class="px-3 py-2 text-xs">${l.observacao ?? ""}</td>
+        </tr>
+      `).join("");
+
+      const table = `
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead class="bg-white">
+              <tr class="border-t">
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Data</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Dia</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Perm</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">KM</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">KM Ant</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">KM Rodado</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">KM Fora</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Rota</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Comb</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Autonomia</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Preço</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Litros</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Custo</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Litros Fora</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Custo Fora</th>
+                <th class="px-3 py-2 text-left text-xs text-gray-500">Obs</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white">
+              ${rows}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const footer = `
+          <div class="px-4 py-3 border-t bg-gray-50 flex flex-wrap gap-4 justify-between text-sm">
+            <div><span class="text-gray-500">KM Rodado:</span> <b>${num(g.totais.kmRodado)}</b></div>
+            <div><span class="text-gray-500">KM Fora:</span> <b class="text-red-600">${num(g.totais.kmFora)}</b></div>
+            <div><span class="text-gray-500">Custo Total:</span> <b>${money(g.totais.custoTotal)}</b></div>
+            <div><span class="text-gray-500">Custo Fora:</span> <b class="text-red-600">${money(g.totais.custoFora)}</b></div>
+          </div>
+        </div>
+      `;
+
+      return header + table + footer;
+    }).join("");
+  }
+
+  $("filtroForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const dataInicio = $("dataInicio").value;
+    const dataFim = $("dataFim").value;
+    if (!dataInicio || !dataFim) return alert("Informe data início e data fim.");
+
+    const qs = qsFromFilters();
+
+    const r = await fetch("/api/relatorios/checklist?" + qs);
+    const j = await r.json();
+
+    if (!j.ok) {
+      $("resultado").innerHTML = `<div class="bg-white border border-red-200 rounded p-4 text-sm text-red-600">${j.error || "Erro"}</div>`;
+      $("resumoGeral").classList.add("hidden");
+      return;
+    }
+
+    enableExports();
+    render(j.relatorio);
+  });
+</script>
+
+</body>
+</html>

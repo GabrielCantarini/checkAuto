@@ -23,48 +23,37 @@
 
       <!-- Visualizações Dropdown -->
       <div class="space-y-1">
-        <button
-          id="btn-views"
-          class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
-          aria-expanded="false"
-          aria-controls="views-dropdown"
-          type="button"
-        >
+        <button id="btn-views" class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200" aria-expanded="false" aria-controls="views-dropdown" type="button">
           <div class="flex items-center">
             <i class="fas fa-chart-line h-5 w-5 mr-3"></i>
             Visualizações
           </div>
-          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg"
-               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
 
         <div class="hidden space-y-1 pl-6" id="views-dropdown">
           <!-- Diária -->
-          <a href="/daily"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/daily" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-calendar-day text-cyan-400 mr-3"></i>
             Visão Diária
           </a>
 
           <!-- ✅ Semanal (AGORA É /week) -->
-          <a href="/week"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/week" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-calendar-week text-blue-400 mr-3"></i>
             Visão Semanal
           </a>
 
           <!-- Mensal -->
-          <a href="/monthly"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/monthly" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-calendar-alt text-green-400 mr-3"></i>
             Visão Mensal
           </a>
 
           <!-- Anual -->
-          <a href="/yearly"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/yearly" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-chart-area text-purple-400 mr-3"></i>
             Visão Anual
           </a>
@@ -72,12 +61,17 @@
       </div>
 
       <!-- Relatórios -->
-      <a href="/relatorios-inteligentes"
-         class="flex items-center px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white group transition-all duration-200">
-        <i class="fas fa-file-alt h-5 w-5 mr-3 text-orange-400"></i>
-        Relatórios
+      <a href="/relatorios/checklist" class="flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+        <i class="fas fa-gas-pump text-orange-400 mr-3"></i>
+        Relatório KM / Consumo
       </a>
+      <a href="/relatorios-ciclo"
+   class="flex items-center px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white group transition-all duration-200">
+  <i class="fas fa-route h-5 w-5 mr-3 text-orange-300"></i>
+  Relatório Ciclo
+</a>
     </div>
+    
 
     <!-- Gestão Section -->
     <div class="mb-6">
@@ -87,39 +81,29 @@
 
       <!-- Motoristas Dropdown -->
       <div class="space-y-1">
-        <button
-          id="btn-motoristas"
-          class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
-          aria-expanded="false"
-          aria-controls="motoristas-dropdown"
-          type="button"
-        >
+        <button id="btn-motoristas" class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200" aria-expanded="false" aria-controls="motoristas-dropdown" type="button">
           <div class="flex items-center">
             <i class="fas fa-users h-5 w-5 mr-3 text-indigo-400"></i>
             Motoristas
           </div>
-          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg"
-               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
 
         <div class="hidden space-y-1 pl-6" id="motoristas-dropdown">
-          <a href="/cadastro-motorista"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/cadastro-motorista" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-user-plus text-green-400 mr-3"></i>
             Cadastrar
           </a>
 
-          <a href="/listar-motoristas"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/listar-motoristas" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-list text-blue-400 mr-3"></i>
             Listar / Editar
           </a>
 
           <!-- Permissões Dias por Motorista -->
-          <a href="/permissoes-dias"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/permissoes-dias" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-calendar-check text-yellow-400 mr-3"></i>
             Permissões (Dias)
             <span class="ml-auto text-xs bg-yellow-500 text-white px-2 py-1 rounded-full">Novo</span>
@@ -129,33 +113,24 @@
 
       <!-- Veículos Dropdown -->
       <div class="space-y-1">
-        <button
-          id="btn-veiculos"
-          class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200"
-          aria-expanded="false"
-          aria-controls="veiculos-dropdown"
-          type="button"
-        >
+        <button id="btn-veiculos" class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none transition-all duration-200" aria-expanded="false" aria-controls="veiculos-dropdown" type="button">
           <div class="flex items-center">
             <i class="fas fa-car h-5 w-5 mr-3 text-yellow-400"></i>
             Veículos
           </div>
-          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg"
-               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-4 w-4 transform transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
 
         <div class="hidden space-y-1 pl-6" id="veiculos-dropdown">
-          <a href="/cadastro-veiculo"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/cadastro-veiculo" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-plus text-blue-400 mr-3"></i>
             Cadastrar
             <span class="ml-auto text-xs bg-blue-500 text-white px-2 py-1 rounded-full">Novo</span>
           </a>
 
-          <a href="/listar-veiculos"
-             class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
+          <a href="/listar-veiculos" class="group flex items-center px-4 py-2 text-sm text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all duration-200">
             <i class="fas fa-list text-green-400 mr-3"></i>
             Listar / Editar
             <span class="ml-auto text-xs bg-green-500 text-white px-2 py-1 rounded-full">Novo</span>
@@ -167,8 +142,7 @@
 
   <!-- Footer/Logout -->
   <div class="p-4 border-t border-gray-700">
-    <a href="/logout"
-       class="w-full flex items-center px-4 py-2.5 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white group transition-all duration-200">
+    <a href="/logout" class="w-full flex items-center px-4 py-2.5 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white group transition-all duration-200">
       <i class="fas fa-sign-out-alt h-5 w-5 mr-3"></i>
       Sair do Sistema
     </a>
@@ -181,7 +155,7 @@
 
   <!-- JavaScript para Dropdowns + Highlight -->
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
       function toggleDropdown(button) {
         const dropdownId = button.getAttribute('aria-controls');
@@ -244,7 +218,7 @@
       });
 
       // ✅ Auto abrir dropdown das visualizações se estiver em qualquer visão
-      const viewPages = ['/daily','/week','/monthly','/yearly'];
+      const viewPages = ['/daily', '/week', '/monthly', '/yearly'];
       if (viewPages.some(p => currentPath === p || currentPath.startsWith(p + '/'))) {
         const dd = document.getElementById('views-dropdown');
         const btn = document.querySelector('button[aria-controls="views-dropdown"]');
@@ -259,36 +233,81 @@
       // badges hover (se existir)
       const badges = document.querySelectorAll('.ml-auto span');
       badges.forEach(badge => {
-        badge.addEventListener('mouseenter', function() { this.style.transform = 'scale(1.1)'; });
-        badge.addEventListener('mouseleave', function() { this.style.transform = 'scale(1)'; });
+        badge.addEventListener('mouseenter', function() {
+          this.style.transform = 'scale(1.1)';
+        });
+        badge.addEventListener('mouseleave', function() {
+          this.style.transform = 'scale(1)';
+        });
       });
     });
   </script>
 
   <style>
-    .space-y-1 { transition: all 0.3s ease; }
-
-    nav a:hover i { transform: scale(1.1); transition: transform 0.2s ease; }
-
-    .ml-auto span { animation: pulse 2s infinite; transition: transform 0.2s ease; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.8; }
+    .space-y-1 {
+      transition: all 0.3s ease;
     }
 
-    nav::-webkit-scrollbar { width: 4px; }
-    nav::-webkit-scrollbar-track { background: #374151; }
-    nav::-webkit-scrollbar-thumb { background: #6B7280; border-radius: 2px; }
-    nav::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+    nav a:hover i {
+      transform: scale(1.1);
+      transition: transform 0.2s ease;
+    }
 
-    .opacity-50 { pointer-events: none; }
+    .ml-auto span {
+      animation: pulse 2s infinite;
+      transition: transform 0.2s ease;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+    }
+
+    nav::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    nav::-webkit-scrollbar-track {
+      background: #374151;
+    }
+
+    nav::-webkit-scrollbar-thumb {
+      background: #6B7280;
+      border-radius: 2px;
+    }
+
+    nav::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+
+    .opacity-50 {
+      pointer-events: none;
+    }
 
     /* dropdown animation */
-    .hidden { opacity: 0; transform: translateY(-10px); }
-    div[id$="-dropdown"]:not(.hidden) { opacity: 1; transform: translateY(0); }
+    .hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
 
-    .bg-blue-600 { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
-    .ml-auto span:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+    div[id$="-dropdown"]:not(.hidden) {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bg-blue-600 {
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    }
+
+    .ml-auto span:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </aside>

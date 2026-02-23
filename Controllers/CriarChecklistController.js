@@ -386,14 +386,14 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
     setNoCache(res);
 
     const {
-      dataAbastecimento, // YYYY-MM-DD
+      dataAbastecimento,
       km,
       veiculo: numeroPlaca,
       tipoCombustivel,
       motivoSemChecklist,
       observacao,
       numeroNotaFiscal,
-      tipoUso, // ✅ NOVO (cidade|estrada)
+      tipoUso,
     } = req.body;
 
     const motoristaId = req.session.usuario.id;
@@ -401,7 +401,6 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
 
     const isSemChecklist = motivoSemChecklist && String(motivoSemChecklist).trim() !== "";
 
-    // ✅ valida data e veículo
     if (!dataAbastecimento || !numeroPlaca) {
       deletaImage(req);
       return safeRender(res, "criarChecklist", {
@@ -410,7 +409,6 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
       });
     }
 
-    // ✅ valida uso (estrada/cidade) obrigatório
     const uso = normalizeUso(tipoUso);
     if (!uso) {
       deletaImage(req);
@@ -429,7 +427,6 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
       });
     }
 
-    // ✅ veículo
     const veiculo = await Veiculo.findOne({ where: { numeroPlaca } });
     if (!veiculo) {
       deletaImage(req);
@@ -439,21 +436,13 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
       });
     }
 
-    // ✅ motorista
-    const motorista = await Motorista.findByPk(motoristaId);
-    if (!motorista) {
-      deletaImage(req);
-      return safeRender(res, "criarChecklist", {
-        message: { type: "error", title: "Erro!", text: "Motorista não encontrado." },
-        veiculos: mapVeiculos,
-      });
-    }
+    // ===========================
+    // 🚀 PARTE IMPORTANTE DO KM
+    // ===========================
 
-    // 🔒 (Opcional) Segurança extra: validar permissão no POST também
-    // const permBlock = await validatePermissaoDiaOrRender(req, res, motoristaId, dataMoment.format("YYYY-MM-DD"));
-    // if (permBlock) { deletaImage(req); return; }
+    let kmAtualNum = null;
+    let kmAnteriorVeiculoNum = parseKmToNumber(veiculo.KmAtual || veiculo.KmAnterior || 0);
 
-    // ✅ se não é justificativa: exige km, combustível e foto
     if (!isSemChecklist) {
       if (!km || !tipoCombustivel) {
         deletaImage(req);
@@ -471,8 +460,7 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
         });
       }
 
-      const kmAtualNum = parseKmToNumber(km);
-      const ultimoKm = parseKmToNumber(veiculo.KmAtual || veiculo.KmAnterior || 0);
+      kmAtualNum = parseKmToNumber(km);
 
       if (!Number.isFinite(kmAtualNum) || kmAtualNum < 0) {
         deletaImage(req);
@@ -482,71 +470,50 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
         });
       }
 
-      if (kmAtualNum <= ultimoKm) {
+      if (kmAtualNum <= kmAnteriorVeiculoNum) {
         deletaImage(req);
         return safeRender(res, "criarChecklist", {
           message: {
             type: "error",
             title: "KM inválido!",
-            text: `O KM atual (${kmAtualNum.toLocaleString("pt-BR")}) deve ser maior que o último registrado (${ultimoKm.toLocaleString("pt-BR")}).`,
+            text: `O KM atual (${kmAtualNum.toLocaleString("pt-BR")}) deve ser maior que o último registrado (${kmAnteriorVeiculoNum.toLocaleString("pt-BR")}).`,
           },
           veiculos: mapVeiculos,
         });
       }
-    } else {
-      // justificativa não precisa foto
-      deletaImage(req);
     }
 
-    // ✅ impede duplicidade por data + motorista
     const isoDate = dataMoment.format("YYYY-MM-DD");
+
     const existing = await Checklist.findOne({
       where: { idMotorista: motoristaId, dataChecklist: isoDate },
-      order: [["createdAt", "DESC"]],
     });
 
     if (existing) {
-      if (existing.status === true) {
-        return safeRender(res, "criarChecklist", {
-          message: { type: "warning", title: "Checklist já existe!", text: `Já existe um checklist completo para (${dataMoment.format("DD/MM/YYYY")}).` },
-          veiculos: mapVeiculos,
-        });
-      }
-
-      if (existing.justificativa && String(existing.justificativa).trim() !== "") {
-        return safeRender(res, "criarChecklist", {
-          message: { type: "warning", title: "Justificativa já existe!", text: `Já existe justificativa para (${dataMoment.format("DD/MM/YYYY")}): "${existing.justificativa}".` },
-          veiculos: mapVeiculos,
-        });
-      }
-
       return safeRender(res, "criarChecklist", {
-        message: { type: "warning", title: "Registro já existe!", text: `Já existe um registro para (${dataMoment.format("DD/MM/YYYY")}).` },
+        message: { type: "warning", title: "Registro já existe!", text: "Já existe um checklist para essa data." },
         veiculos: mapVeiculos,
       });
     }
 
-    // ✅ processa imagem
     let fotoPathBD = null;
 
     if (!isSemChecklist) {
       const dataAtual = moment().format("DD-MM-YYYY");
       const outputPath = path.join(uploadPath, `checklist-${dataAtual}-${req.file.filename}`);
 
-      // salva no banco no seu formato antigo: "../img/uploads/motorista/..."
       fotoPathBD = `../img/uploads/motorista/${path.basename(outputPath)}`;
 
       await sharp(req.file.path).jpeg({ quality: 20 }).toFile(outputPath);
-
-      // remove original do multer
       deleteFileIfExists(req.file.path);
     }
 
-    // ✅ estrada/cidade booleanos
     const isEstrada = uso === "estrada";
     const isCidade = uso === "cidade";
 
-    // ✅ cria
+    // ===========================
+    // ✅ CREATE COM KM ANTERIOR
+    // ===========================
     await Checklist.create({
       dataChecklist: isoDate,
       status: !isSemChecklist,
@@ -555,7 +522,10 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
       cidade: isCidade,
 
       justificativa: isSemChecklist ? String(motivoSemChecklist).trim() : null,
-      kilometragem: !isSemChecklist ? String(parseKmToNumber(km)) : null,
+
+      kilometragemAnterior: !isSemChecklist ? String(kmAnteriorVeiculoNum) : null,
+      kilometragem: !isSemChecklist ? String(kmAtualNum) : null,
+
       tipoCombustivel: !isSemChecklist ? String(tipoCombustivel) : null,
       observacao: observacao ? String(observacao) : null,
 
@@ -566,30 +536,34 @@ router.post("/criarChecklist", LoginMotorista, upload.single("imagem"), async (r
       idMotorista: motoristaId,
     });
 
-    // ✅ atualiza KM do veículo (se checklist completo)
+    // ===========================
+    // ✅ AGORA ATUALIZA O VEÍCULO
+    // ===========================
     if (!isSemChecklist) {
-      const kmAtualNum = parseKmToNumber(km);
       await veiculo.update({
-        KmAnterior: String(veiculo.KmAtual || veiculo.KmAnterior || "0"),
+        KmAnterior: String(kmAnteriorVeiculoNum),
         KmAtual: String(kmAtualNum),
       });
     }
 
-    const mensagem = isSemChecklist ? "Justificativa cadastrada com sucesso!" : "Checklist cadastrado com sucesso!";
-    return renderPainel(req, res, { type: "success", title: "Sucesso!", text: mensagem });
+    const mensagem = isSemChecklist
+      ? "Justificativa cadastrada com sucesso!"
+      : "Checklist cadastrado com sucesso!";
+
+    return renderPainel(req, res, {
+      type: "success",
+      title: "Sucesso!",
+      text: mensagem,
+    });
 
   } catch (err) {
     console.error("❌ Erro ao criar checklist:", err);
     deletaImage(req);
 
-    const motoristaId = req.session?.usuario?.id;
-    const mapVeiculos = motoristaId ? await getVeiculosMotorista(motoristaId) : [];
-
     return safeRender(res, "criarChecklist", {
       message: { type: "error", title: "Erro!", text: "Erro ao salvar checklist." },
-      veiculos: mapVeiculos,
+      veiculos: [],
     });
   }
 });
-
 module.exports = router;

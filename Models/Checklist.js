@@ -22,8 +22,8 @@ const Checklist = connection.define("checklist", {
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: false,
-  }, 
-  cidade: { 
+  },
+  cidade: {
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: false,
@@ -34,6 +34,10 @@ const Checklist = connection.define("checklist", {
   },
 
   kilometragem: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  kilometragemAnterior: {
     type: DataTypes.STRING,
     allowNull: true,
   },
