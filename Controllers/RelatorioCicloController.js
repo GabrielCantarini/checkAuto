@@ -339,7 +339,7 @@ function buildCycleReport(opts) {
   );
 
   return {
-    reportTitle: "Relatório Empresarial • Ciclo Personalizado",
+    reportTitle: "Relatório Ciclo Personalizado",
     periodBR: `${moment(startISO).format("DD/MM/YYYY")} a ${moment(endISO).format("DD/MM/YYYY")}`,
     rulesText:
       `Início (DOW): [${startDays.join(", ")}] | Fim (DOW): ${endDay} | Intermediários: ${(intermediateDays || []).join(", ") || "—"} | Particular: ${privateMode} | Preço: R$ ${fuelPrice.toFixed(2)}`,
@@ -622,26 +622,39 @@ async function exportExcel(res, result) {
 // Export PDF (robusto / evita PDF corrompido)
 // ----------------------
 async function exportPdf(res, result) {
-  // render HTML do PDF (standalone)
+  // FIX 1: reject(err) correto no callback — nunca throw dentro de callback
   const html = await new Promise((resolve, reject) => {
-    // IMPORTANTE: não usar includes de layout aqui
     res.app.render(
       "relatorios/relatorioCicloPdf",
       { result, fmtNum, fmtBRL },
-      (err, rendered) => (err ? reject(err) : resolve(rendered))
+      (err, rendered) => {
+        if (err) {
+          console.error("❌ Erro ao renderizar template PDF:", err);
+          return reject(err);
+        }
+        resolve(rendered);
+      }
     );
   });
 
+  // FIX 2: headless: true (sem "new" — compatível com Puppeteer v14–v21+)
+  // FIX 3: args extras para ambientes Linux/servidor/Docker
   const browser = await puppeteer.launch({
-    headless: "new",
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    headless: true,
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage", // ← evita crash por memória compartilhada
+      "--disable-gpu",
+      "--no-zygote",
+    ],
   });
 
   try {
     const page = await browser.newPage();
 
-    // evita “PDF inválido” por fontes / content-type
-    await page.setContent(html, { waitUntil: "networkidle0" });
+    // FIX 4: waitUntil com array — evita timeout por recursos externos
+    await page.setContent(html, { waitUntil: ["domcontentloaded", "load"] });
     await page.emulateMediaType("screen");
 
     const header = `
@@ -660,7 +673,8 @@ async function exportPdf(res, result) {
         </div>
       </div>`;
 
-    const pdfBuffer = await page.pdf({
+    // FIX 5: Buffer.from() — Puppeteer v21+ retorna Uint8Array, não Buffer
+    const pdfRaw = await page.pdf({
       format: "A4",
       printBackground: true,
       displayHeaderFooter: true,
@@ -668,10 +682,14 @@ async function exportPdf(res, result) {
       footerTemplate: footer,
       margin: { top: "18mm", right: "10mm", bottom: "16mm", left: "10mm" },
     });
+    const pdfBuffer = Buffer.from(pdfRaw);
 
+    // FIX 6: Content-Length explícito + res.end() evita encoding indevido do Express
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="relatorio-ciclo.pdf"`);
-    return res.send(pdfBuffer);
+    res.setHeader("Content-Length", pdfBuffer.length);
+    return res.end(pdfBuffer);
+
   } finally {
     await browser.close();
   }
